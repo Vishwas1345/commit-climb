@@ -1,0 +1,947 @@
+@import "tailwindcss";
+
+/* Bright paper cards in front of a handmade mountain at night. */
+:root {
+  --night: #0e1a2b;
+  --night-deep: #08111d;
+  --paper: #e9e1d0;
+  --paper-shade: #b9b3a6;
+  --slate: #3c4f66;
+  --mist: #9fb0c0;
+  --lantern: #ffc24b;
+  --ink: #0e1a2b;
+  --coral: #ff8f73;
+  --mint: #7fd6b0;
+  --sky: #8cc8f2;
+  --lilac: #c9adf0;
+  --sun: #ffc24b;
+  --cream: #fff3d6;
+
+  --edge: clamp(1.25rem, 3.4vw, 3.5rem);
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@theme inline {
+  --color-night: var(--night);
+  --color-night-deep: var(--night-deep);
+  --color-paper: var(--paper);
+  --color-paper-shade: var(--paper-shade);
+  --color-slate: var(--slate);
+  --color-mist: var(--mist);
+  --color-lantern: var(--lantern);
+  --font-display: "Fredoka", system-ui, sans-serif;
+  --font-sans: "Schibsted Grotesk", system-ui, sans-serif;
+}
+
+html {
+  background: var(--night);
+  color: var(--paper);
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--lantern);
+  outline-offset: 4px;
+}
+
+::selection {
+  background: var(--lantern);
+  color: var(--night-deep);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ---------- shared pieces ---------- */
+
+/* Display type that shrinks for long names. --len is the number of letters. */
+.fit {
+  --fit-max: 14vw;
+  --fit-width: calc(100vw - 2 * var(--edge));
+  font-size: max(var(--fit-min, 2rem), min(var(--fit-max), var(--fit-width) / (0.6 * var(--len))));
+}
+
+.wordmark {
+  position: absolute;
+  z-index: 3;
+  top: var(--edge);
+  left: var(--edge);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+a.wordmark {
+  padding: 0.75rem 0;
+  margin: -0.75rem 0;
+}
+
+.lead {
+  max-width: 34ch;
+  font-size: 1.125rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+.solid,
+.outline,
+.login button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 1.375rem;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 200ms,
+    color 200ms;
+}
+
+.solid,
+.login button {
+  background: var(--lantern);
+  color: var(--night-deep);
+}
+
+.outline {
+  min-width: 8.5rem;
+  justify-content: center;
+  box-shadow: inset 0 0 0 1.5px var(--paper);
+}
+
+.outline[data-done] {
+  background: var(--paper);
+  color: var(--night-deep);
+}
+
+.plain {
+  padding: 0.75rem 0;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+@media (hover: hover) {
+  .solid:hover,
+  .login button:hover {
+    background: var(--paper);
+  }
+  .outline:hover {
+    background: var(--paper);
+    color: var(--night-deep);
+  }
+  .plain:hover {
+    color: var(--lantern);
+  }
+}
+
+/* ---------- the username box ---------- */
+
+.login {
+  max-width: 28rem;
+}
+
+.login label {
+  font-weight: 600;
+}
+
+.login-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-top: 0.4rem;
+}
+
+.login input {
+  flex: 1 1 12rem;
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0 1.125rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.0625rem;
+}
+
+.login input::placeholder {
+  color: #5d6875;
+  opacity: 1;
+}
+
+.login-help {
+  margin-top: 0.6rem;
+  font-size: 0.9375rem;
+}
+
+.login-help[data-problem] {
+  font-weight: 600;
+}
+
+/* ---------- landing ---------- */
+
+.landing {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding: calc(var(--edge) + 3rem) max(var(--edge), 7vw) var(--edge);
+}
+
+.landing-box {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 31rem);
+  padding: 2rem;
+  border-radius: 1.75rem;
+  background: var(--sun);
+  color: var(--ink);
+}
+
+.landing-box h1 {
+  font-size: clamp(2.125rem, 3.4vw, 2.875rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.landing-box .lead {
+  margin: 0.75rem 0 1.5rem;
+}
+
+.landing-box button {
+  background: var(--ink);
+  color: #fff;
+}
+
+.landing-box :focus-visible,
+.card :focus-visible {
+  outline-color: var(--ink);
+}
+
+.opt-out {
+  position: absolute;
+  z-index: 2;
+  right: var(--edge);
+  bottom: var(--edge);
+  font-size: 0.875rem;
+}
+
+.opt-out a {
+  text-decoration: underline;
+}
+
+@media (max-width: 767px) {
+  .landing {
+    align-items: flex-end;
+    padding: 5rem 1rem 3.5rem;
+  }
+  .landing-box {
+    padding: 1.5rem;
+  }
+  .login button {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
+/* ---------- flight ---------- */
+
+.flight {
+  position: relative;
+  height: 100svh;
+  overflow: clip;
+  background: var(--night-deep);
+}
+
+.flight-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.flight-name {
+  --fit-max: 9rem;
+  position: absolute;
+  top: 40%;
+  inset-inline: var(--edge);
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.flight-status {
+  position: absolute;
+  bottom: var(--edge);
+  left: var(--edge);
+  right: var(--edge);
+  font-size: 1.1875rem;
+}
+
+/* ---------- messages ---------- */
+
+.detour {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100svh;
+  padding: calc(var(--edge) + 5rem) var(--edge) var(--edge);
+  overflow: clip;
+}
+
+.detour-still {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+}
+
+.detour-words {
+  position: relative;
+  z-index: 2;
+}
+
+.detour h1 {
+  max-width: 18ch;
+  font-size: clamp(2.125rem, 4vw, 3.25rem);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.detour .lead {
+  margin: 0.75rem 0 1.5rem;
+}
+
+/* ---------- story ---------- */
+
+.story {
+  position: relative;
+}
+
+/* Confetti flies past the edges. "clip", unlike "hidden", keeps sticky scenes working. */
+.story main {
+  overflow-x: clip;
+}
+
+.story-stage {
+  position: fixed;
+  inset: 0;
+  height: 100lvh;
+}
+
+.story-stage > *,
+.scene-still > *,
+.detour-still > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.scene {
+  position: relative;
+  outline: none;
+}
+
+.scene-still {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+}
+
+/* Each card is held while it is read; the gap after it is the walk to the next one. */
+.story:not([data-still]) .scene {
+  min-height: 135svh;
+  margin-bottom: 25svh;
+}
+
+.scene-hold {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding: 5rem max(var(--edge), 8vw);
+}
+
+/* ---------- a card ---------- */
+
+.card-wrap {
+  --card: var(--cream);
+  --back: var(--coral);
+  position: relative;
+  width: min(100%, 25rem);
+}
+
+.card-wrap[data-card="hello"],
+.card-wrap[data-card="title"] {
+  --card: var(--sun);
+}
+
+.card-wrap[data-card="repo"] {
+  --card: var(--mint);
+  --back: var(--cream);
+}
+
+.card-wrap[data-card="mix"] {
+  --card: var(--coral);
+  --back: var(--sun);
+}
+
+.card-wrap[data-card="reviews"] {
+  --card: var(--mint);
+  --back: var(--sun);
+}
+
+.card-wrap[data-card="opensource"] {
+  --card: var(--lilac);
+  --back: var(--sun);
+}
+
+.card-wrap[data-card="stars"] {
+  --card: var(--cream);
+  --back: var(--sky);
+}
+
+.card-wrap[data-card="busiest"] {
+  --card: var(--sky);
+  --back: var(--coral);
+}
+
+.card-wrap[data-card="clock"] {
+  --card: var(--lilac);
+  --back: var(--mint);
+}
+
+.card-wrap[data-card="words"] {
+  --card: var(--cream);
+  --back: var(--coral);
+}
+
+.card-wrap[data-card="merge"] {
+  --card: var(--sun);
+  --back: var(--sky);
+}
+
+.card-wrap[data-card="lines"] {
+  --card: var(--sky);
+  --back: var(--sun);
+}
+
+.card-wrap[data-card="bestie"] {
+  --card: var(--coral);
+  --back: var(--cream);
+}
+
+.card-wrap[data-card="fame"] {
+  --card: var(--sun);
+  --back: var(--lilac);
+}
+
+.card-wrap[data-card="language"] {
+  --card: var(--cream);
+  --back: var(--mint);
+}
+
+.card {
+  position: relative;
+  isolation: isolate;
+  padding: 1.625rem 1.75rem 1.25rem;
+  border-radius: 1.5rem;
+  background: var(--card);
+  color: var(--ink);
+}
+
+/* A second sheet of paper, stuck on a little crooked. */
+.card::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--back);
+  transform: rotate(-3deg) translate(-0.3rem, 0.4rem);
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--card);
+}
+
+.kicker,
+.big,
+.unit {
+  display: block;
+}
+
+.kicker {
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.big {
+  margin-top: 0.3rem;
+  font-size: clamp(2.125rem, 3vw, 2.625rem);
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+
+.big.number {
+  font-size: clamp(3rem, 4.6vw, 4rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.big[data-long] {
+  font-size: 1.75rem;
+}
+
+.card-wrap[data-card="title"] .big {
+  font-size: 2.375rem;
+  overflow-wrap: normal;
+}
+
+.unit {
+  margin-top: 0.2rem;
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+.line {
+  margin-top: 0.75rem;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.small {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.sticker {
+  width: fit-content;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  background: #fff;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  transform: rotate(-1.5deg);
+}
+
+.sticker:nth-child(even) {
+  transform: rotate(1.2deg);
+}
+
+.sticker a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.stickers {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+/* The proof link would give the answer away. */
+.card:has(.quiz) .card-foot a:not(.next) {
+  visibility: hidden;
+}
+
+.quiz ul {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.quiz .big {
+  font-size: 1.75rem;
+}
+
+.quiz button {
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.quiz li button {
+  width: 100%;
+  padding: 0.5rem 1.125rem;
+  border-radius: 1.375rem;
+  background: #fff;
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.quiz .skip {
+  margin-top: 0.25rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.answer .sticker {
+  margin-bottom: 0.75rem;
+}
+
+.answer h2 {
+  outline: none;
+}
+
+@media (hover: hover) {
+  .quiz li button:hover {
+    background: var(--ink);
+    color: #fff;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .answer {
+    animation: pop 500ms cubic-bezier(0.34, 1.7, 0.6, 1);
+  }
+  .answer .bar i {
+    animation: grow 900ms var(--out) backwards 200ms;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.85);
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.clock {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+}
+
+.clock-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 5rem;
+}
+
+.clock i {
+  flex: 1;
+  border-radius: 3px 3px 0 0;
+  background: var(--ink);
+  transform-origin: bottom;
+}
+
+.clock i[data-peak] {
+  background: #fff;
+}
+
+.clock p {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.3rem;
+}
+
+.buddy {
+  width: 5.5rem;
+  height: 5.5rem;
+  margin: -3.5rem 0 0.75rem;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.buddy-link {
+  margin-top: 0.9rem;
+}
+
+.buddy-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.125rem;
+  border-radius: 999px;
+  background: #fff;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-top: 1rem;
+  font-size: 0.9375rem;
+}
+
+.card-foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.card-foot .next {
+  padding: 0 1.125rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .card-foot .next:hover {
+    background: #fff;
+    color: var(--ink);
+  }
+}
+
+.bars {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.bar span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.bar i {
+  height: 0.8rem;
+  margin-right: auto;
+  border-radius: 999px;
+  background: var(--ink);
+  transform-origin: left;
+}
+
+/* The bar takes a row of its own under the name and number. */
+.bar::after {
+  content: "";
+  flex-basis: 100%;
+  order: 1;
+}
+
+.bar i {
+  order: 2;
+}
+
+.stars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.9rem;
+}
+
+.star {
+  width: 1.75rem;
+  fill: #ffb01f;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.badge {
+  position: relative;
+  width: 7rem;
+  margin: -4.5rem 0 0.75rem;
+}
+
+.badge img {
+  position: absolute;
+  top: 1.4rem;
+  left: 1.4rem;
+  width: 4.2rem;
+  height: 4.2rem;
+  border-radius: 50%;
+}
+
+.confetti {
+  position: absolute;
+  top: 35%;
+  left: 50%;
+}
+
+.confetti i {
+  position: absolute;
+  width: 0.7rem;
+  height: 1rem;
+  border-radius: 2px;
+  background: var(--sun);
+  opacity: 0;
+}
+
+.confetti i:nth-child(4n) {
+  background: var(--coral);
+}
+
+.confetti i:nth-child(4n + 1) {
+  background: var(--mint);
+}
+
+.confetti i:nth-child(4n + 2) {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--sky);
+}
+
+/* ---------- the poster ---------- */
+
+.finish {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5rem clamp(2rem, 6vw, 6rem);
+  min-height: 100svh;
+  padding: 10rem var(--edge) 4rem;
+  background: linear-gradient(transparent, var(--night-deep) 9rem);
+  outline: none;
+}
+
+.finish h2 {
+  font-size: clamp(2.125rem, 3.4vw, 2.875rem);
+  line-height: 1.05;
+}
+
+.finish .lead {
+  margin: 0.5rem 0 1.5rem;
+}
+
+.poster {
+  width: auto;
+  height: min(78svh, 44rem);
+  border-radius: 1rem;
+}
+
+.share-link {
+  display: block;
+  margin-top: 1rem;
+}
+
+.share-link input {
+  display: block;
+  width: min(100%, 26rem);
+  margin-top: 0.4rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--paper);
+}
+
+/* ---------- progress ---------- */
+
+.progress {
+  position: fixed;
+  z-index: 6;
+  inset: 0 0 auto;
+  display: flex;
+  gap: 0.3rem;
+  padding: 0 0.75rem;
+}
+
+.progress a {
+  flex: 1;
+  padding: 0.75rem 0 1rem;
+}
+
+.progress a::before {
+  content: "";
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.32);
+  transition: background-color 300ms;
+}
+
+.progress a[data-seen]::before {
+  background: var(--sun);
+}
+
+.progress a:focus-visible {
+  outline-offset: -4px;
+}
+
+.story > .wordmark {
+  top: 2.5rem;
+}
+
+@media (max-width: 767px) {
+  /* The card sits low, so the lantern stays in view above it. */
+  .scene-hold {
+    align-items: flex-end;
+    padding: 5rem 1.25rem 1.75rem;
+  }
+  .card-wrap {
+    width: 100%;
+  }
+  .card {
+    padding: 1.25rem 1.375rem 0.875rem;
+  }
+  .finish {
+    padding: 7rem 1.25rem 3rem;
+  }
+  .poster {
+    width: 100%;
+    height: auto;
+  }
+  .actions > .solid,
+  .actions > .outline {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
+/* Short windows, such as a phone on its side: let tall cards scroll instead of holding them. */
+@media (max-height: 560px) {
+  .scene-hold {
+    position: static;
+  }
+}

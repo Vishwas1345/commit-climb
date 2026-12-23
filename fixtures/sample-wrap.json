@@ -1,0 +1,829 @@
+{
+ "login": "sample-climber",
+ "facts": {
+  "login": "sample-climber",
+  "name": "Sample Climber",
+  "avatarUrl": "https://avatars.githubusercontent.com/u/0",
+  "year": 2026,
+  "through": "2026-12-23",
+  "weeks": [
+   {
+    "start": "2026-01-01",
+    "total": 4
+   },
+   {
+    "start": "2026-01-04",
+    "total": 9
+   },
+   {
+    "start": "2026-01-11",
+    "total": 14
+   },
+   {
+    "start": "2026-01-18",
+    "total": 11
+   },
+   {
+    "start": "2026-01-25",
+    "total": 18
+   },
+   {
+    "start": "2026-02-01",
+    "total": 22
+   },
+   {
+    "start": "2026-02-08",
+    "total": 31
+   },
+   {
+    "start": "2026-02-15",
+    "total": 28
+   },
+   {
+    "start": "2026-02-22",
+    "total": 37
+   },
+   {
+    "start": "2026-03-01",
+    "total": 33
+   },
+   {
+    "start": "2026-03-08",
+    "total": 41
+   },
+   {
+    "start": "2026-03-15",
+    "total": 48
+   },
+   {
+    "start": "2026-03-22",
+    "total": 52
+   },
+   {
+    "start": "2026-03-29",
+    "total": 44
+   },
+   {
+    "start": "2026-04-05",
+    "total": 58
+   },
+   {
+    "start": "2026-04-12",
+    "total": 63
+   },
+   {
+    "start": "2026-04-19",
+    "total": 71
+   },
+   {
+    "start": "2026-04-26",
+    "total": 66
+   },
+   {
+    "start": "2026-05-03",
+    "total": 49
+   },
+   {
+    "start": "2026-05-10",
+    "total": 38
+   },
+   {
+    "start": "2026-05-17",
+    "total": 21
+   },
+   {
+    "start": "2026-05-24",
+    "total": 12
+   },
+   {
+    "start": "2026-05-31",
+    "total": 0
+   },
+   {
+    "start": "2026-06-07",
+    "total": 0
+   },
+   {
+    "start": "2026-06-14",
+    "total": 0
+   },
+   {
+    "start": "2026-06-21",
+    "total": 0
+   },
+   {
+    "start": "2026-06-28",
+    "total": 3
+   },
+   {
+    "start": "2026-07-05",
+    "total": 16
+   },
+   {
+    "start": "2026-07-12",
+    "total": 29
+   },
+   {
+    "start": "2026-07-19",
+    "total": 35
+   },
+   {
+    "start": "2026-07-26",
+    "total": 42
+   },
+   {
+    "start": "2026-08-02",
+    "total": 38
+   },
+   {
+    "start": "2026-08-09",
+    "total": 47
+   },
+   {
+    "start": "2026-08-16",
+    "total": 55
+   },
+   {
+    "start": "2026-08-23",
+    "total": 61
+   },
+   {
+    "start": "2026-08-30",
+    "total": 74
+   },
+   {
+    "start": "2026-09-06",
+    "total": 96
+   },
+   {
+    "start": "2026-09-13",
+    "total": 83
+   },
+   {
+    "start": "2026-09-20",
+    "total": 69
+   },
+   {
+    "start": "2026-09-27",
+    "total": 57
+   },
+   {
+    "start": "2026-10-04",
+    "total": 62
+   },
+   {
+    "start": "2026-10-11",
+    "total": 51
+   },
+   {
+    "start": "2026-10-18",
+    "total": 45
+   },
+   {
+    "start": "2026-10-25",
+    "total": 58
+   },
+   {
+    "start": "2026-11-01",
+    "total": 64
+   },
+   {
+    "start": "2026-11-08",
+    "total": 72
+   },
+   {
+    "start": "2026-11-15",
+    "total": 59
+   },
+   {
+    "start": "2026-11-22",
+    "total": 48
+   },
+   {
+    "start": "2026-11-29",
+    "total": 40
+   },
+   {
+    "start": "2026-12-06",
+    "total": 33
+   },
+   {
+    "start": "2026-12-13",
+    "total": 27
+   },
+   {
+    "start": "2026-12-20",
+    "total": 19
+   }
+  ],
+  "heights": [
+   0.204,
+   0.306,
+   0.382,
+   0.339,
+   0.433,
+   0.479,
+   0.568,
+   0.54,
+   0.621,
+   0.586,
+   0.654,
+   0.707,
+   0.736,
+   0.677,
+   0.777,
+   0.81,
+   0.86,
+   0.829,
+   0.714,
+   0.629,
+   0.468,
+   0.354,
+   0,
+   0,
+   0,
+   0,
+   0.177,
+   0.408,
+   0.55,
+   0.604,
+   0.661,
+   0.629,
+   0.7,
+   0.757,
+   0.797,
+   0.878,
+   1,
+   0.93,
+   0.848,
+   0.771,
+   0.804,
+   0.729,
+   0.685,
+   0.777,
+   0.816,
+   0.866,
+   0.784,
+   0.707,
+   0.645,
+   0.586,
+   0.53,
+   0.445
+  ],
+  "facts": [
+   {
+    "id": "hello",
+    "label": "2,053 contributions on the GitHub profile in 2026",
+    "values": {
+     "total": 2053,
+     "perDay": 6,
+     "streak": 172,
+     "before": 1240
+    },
+    "proofUrl": "https://github.com/sample-climber?tab=overview&from=2026-01-01&to=2026-12-23"
+   },
+   {
+    "id": "repo",
+    "label": "480 contributions to sample-climber/lantern-maps",
+    "values": {
+     "repo": "sample-climber/lantern-maps",
+     "total": 480
+    },
+    "bars": [
+     {
+      "name": "lantern-maps",
+      "value": 480
+     },
+     {
+      "name": "route-kit",
+      "value": 309
+     },
+     {
+      "name": "fold",
+      "value": 156
+     }
+    ],
+    "proofUrl": "https://github.com/sample-climber/lantern-maps/commits?author=sample-climber&since=2026-01-01&until=2026-12-23"
+   },
+   {
+    "id": "language",
+    "label": "71% of public commits went to repos that are mostly TypeScript",
+    "values": {
+     "language": "TypeScript",
+     "percent": 71
+    },
+    "bars": [
+     {
+      "name": "TypeScript",
+      "value": 522
+     },
+     {
+      "name": "Rust",
+      "value": 209
+     }
+    ],
+    "proofUrl": "https://github.com/sample-climber/lantern-maps"
+   },
+   {
+    "id": "mix",
+    "label": "731 commits and 164 pull requests in public repos",
+    "values": {
+     "commits": 731,
+     "pullRequests": 164
+    },
+    "bars": [
+     {
+      "name": "Commits",
+      "value": 731
+     },
+     {
+      "name": "Pull requests",
+      "value": 164
+     },
+     {
+      "name": "Reviews",
+      "value": 38
+     },
+     {
+      "name": "Issues",
+      "value": 12
+     }
+    ],
+    "proofUrl": "https://github.com/search?type=pullrequests&q=author%3Asample-climber%20type%3Apr%20created%3A2026-01-01..2026-12-23%20is%3Apublic"
+   },
+   {
+    "id": "clock",
+    "label": "30 commits around 11 pm, out of 100 we checked",
+    "values": {
+     "hour": "11 pm",
+     "at": 23,
+     "count": 30,
+     "checked": 100,
+     "style": "night",
+     "when": "between 9 pm and 5 am",
+     "percent": 60
+    },
+    "bars": [
+     {
+      "name": "12 am",
+      "value": 10
+     },
+     {
+      "name": "1 am",
+      "value": 0
+     },
+     {
+      "name": "2 am",
+      "value": 0
+     },
+     {
+      "name": "3 am",
+      "value": 0
+     },
+     {
+      "name": "4 am",
+      "value": 0
+     },
+     {
+      "name": "5 am",
+      "value": 0
+     },
+     {
+      "name": "6 am",
+      "value": 0
+     },
+     {
+      "name": "7 am",
+      "value": 0
+     },
+     {
+      "name": "8 am",
+      "value": 0
+     },
+     {
+      "name": "9 am",
+      "value": 0
+     },
+     {
+      "name": "10 am",
+      "value": 10
+     },
+     {
+      "name": "11 am",
+      "value": 0
+     },
+     {
+      "name": "12 pm",
+      "value": 0
+     },
+     {
+      "name": "1 pm",
+      "value": 0
+     },
+     {
+      "name": "2 pm",
+      "value": 10
+     },
+     {
+      "name": "3 pm",
+      "value": 10
+     },
+     {
+      "name": "4 pm",
+      "value": 10
+     },
+     {
+      "name": "5 pm",
+      "value": 0
+     },
+     {
+      "name": "6 pm",
+      "value": 0
+     },
+     {
+      "name": "7 pm",
+      "value": 0
+     },
+     {
+      "name": "8 pm",
+      "value": 0
+     },
+     {
+      "name": "9 pm",
+      "value": 10
+     },
+     {
+      "name": "10 pm",
+      "value": 10
+     },
+     {
+      "name": "11 pm",
+      "value": 30
+     }
+    ],
+    "proofUrl": "https://github.com/sample-climber/lantern-maps/commits?author=sample-climber&since=2026-01-01&until=2026-12-23"
+   },
+   {
+    "id": "words",
+    "label": "“fix” is in 40 commit messages, out of 100 we checked",
+    "values": {
+     "word": "fix",
+     "count": 40,
+     "checked": 100,
+     "message": "oops",
+     "messageUrl": "https://github.com/sample-climber/lantern-maps/commit/3"
+    },
+    "proofUrl": "https://github.com/search?type=commits&q=author%3Asample-climber%20fix"
+   },
+   {
+    "id": "merge",
+    "label": "Merged 41 seconds after it was opened, in trailhead/route-kit",
+    "values": {
+     "repo": "trailhead/route-kit",
+     "value": 41,
+     "unit": "second",
+     "seconds": 41,
+     "slowestDays": 40,
+     "slowestUrl": "https://github.com/trailhead/route-kit/pull/39",
+     "pulls": 40
+    },
+    "proofUrl": "https://github.com/trailhead/route-kit/pull/7"
+   },
+   {
+    "id": "lines",
+    "label": "37,260 lines added and 12,180 lines deleted in 40 pull requests we checked",
+    "values": {
+     "added": 37260,
+     "deleted": 12180,
+     "pulls": 40,
+     "biggest": 2172,
+     "biggestUrl": "https://github.com/trailhead/route-kit/pull/39"
+    },
+    "bars": [
+     {
+      "name": "Added",
+      "value": 37260
+     },
+     {
+      "name": "Deleted",
+      "value": 12180
+     }
+    ],
+    "proofUrl": "https://github.com/search?type=pullrequests&q=author%3Asample-climber%20type%3Apr%20created%3A2026-01-01..2026-12-23%20is%3Apublic"
+   },
+   {
+    "id": "bestie",
+    "label": "sample-friend reviewed 20 pull requests, out of 40 we checked",
+    "values": {
+     "buddy": "sample-friend",
+     "buddyKey": "sample-friend",
+     "avatarUrl": "https://avatars.githubusercontent.com/u/0",
+     "count": 20
+    },
+    "proofUrl": "https://github.com/search?type=pullrequests&q=author%3Asample-climber%20reviewed-by%3Asample-friend%20type%3Apr%20created%3A2026-01-01..2026-12-23%20is%3Apublic"
+   },
+   {
+    "id": "reviews",
+    "label": "26 pull requests reviewed in trailhead/route-kit",
+    "values": {
+     "repo": "trailhead/route-kit",
+     "here": 26,
+     "total": 38
+    },
+    "bars": [
+     {
+      "name": "route-kit",
+      "value": 26
+     },
+     {
+      "name": "fold",
+      "value": 12
+     }
+    ],
+    "proofUrl": "https://github.com/search?type=pullrequests&q=repo%3Atrailhead%2Froute-kit%20reviewed-by%3Asample-climber%20type%3Apr%20is%3Apublic"
+   },
+   {
+    "id": "opensource",
+    "label": "465 contributions to 2 public projects outside the own account",
+    "values": {
+     "total": 465,
+     "projects": 2
+    },
+    "bars": [
+     {
+      "name": "route-kit",
+      "value": 309
+     },
+     {
+      "name": "fold",
+      "value": 156
+     }
+    ],
+    "proofUrl": "https://github.com/search?type=pullrequests&q=author%3Asample-climber%20-user%3Asample-climber%20type%3Apr%20created%3A2026-01-01..2026-12-23%20is%3Apublic"
+   },
+   {
+    "id": "stars",
+    "label": "57 repos starred in 2026",
+    "values": {
+     "total": 57,
+     "atLeast": 0
+    },
+    "proofUrl": "https://github.com/sample-climber?tab=stars"
+   },
+   {
+    "id": "fame",
+    "label": "214 stars on sample-climber/lantern-maps so far",
+    "values": {
+     "repo": "sample-climber/lantern-maps",
+     "stars": 214,
+     "allStars": 245
+    },
+    "bars": [
+     {
+      "name": "lantern-maps",
+      "value": 214
+     },
+     {
+      "name": "tiny-compass",
+      "value": 31
+     }
+    ],
+    "proofUrl": "https://github.com/sample-climber/lantern-maps/stargazers"
+   },
+   {
+    "id": "busiest",
+    "label": "96 contributions in the week of 6 September",
+    "values": {
+     "total": 96,
+     "start": "2026-09-06",
+     "rest": 28
+    },
+    "proofUrl": "https://github.com/sample-climber?tab=overview&from=2026-09-06&to=2026-09-12"
+   },
+   {
+    "id": "title",
+    "label": "Based on 2,053 contributions in 2026",
+    "values": {
+     "role": "pullRequests",
+     "amount": 164,
+     "style": "night"
+    },
+    "proofUrl": "https://github.com/sample-climber?tab=overview&from=2026-01-01&to=2026-12-23"
+   }
+  ],
+  "scenes": [
+   {
+    "id": "hello",
+    "week": 0
+   },
+   {
+    "id": "repo",
+    "week": 4
+   },
+   {
+    "id": "language",
+    "week": 8
+   },
+   {
+    "id": "mix",
+    "week": 12
+   },
+   {
+    "id": "clock",
+    "week": 16
+   },
+   {
+    "id": "words",
+    "week": 20
+   },
+   {
+    "id": "merge",
+    "week": 24
+   },
+   {
+    "id": "lines",
+    "week": 27
+   },
+   {
+    "id": "bestie",
+    "week": 31
+   },
+   {
+    "id": "reviews",
+    "week": 35
+   },
+   {
+    "id": "busiest",
+    "week": 36
+   },
+   {
+    "id": "opensource",
+    "week": 39
+   },
+   {
+    "id": "stars",
+    "week": 43
+   },
+   {
+    "id": "fame",
+    "week": 47
+   },
+   {
+    "id": "title",
+    "week": 51
+   }
+  ]
+ },
+ "story": {
+  "scenes": [
+   {
+    "id": "hello",
+    "kicker": "Hey Sample! Your 2026 on GitHub:",
+    "big": "2,053",
+    "unit": "contributions",
+    "line": "That’s about 6 a day. Wow.",
+    "stickers": [
+     {
+      "text": "Up 66% on last year"
+     },
+     {
+      "text": "Best streak: 172 days in a row"
+     }
+    ],
+    "source": "prepared"
+   },
+   {
+    "id": "repo",
+    "kicker": "Your No. 1 repo",
+    "big": "lantern-maps",
+    "line": "You contributed here 480 times. It’s basically your second home.",
+    "source": "prepared"
+   },
+   {
+    "id": "language",
+    "kicker": "Your top language",
+    "big": "TypeScript",
+    "line": "71% of your commits went to TypeScript projects.",
+    "source": "prepared"
+   },
+   {
+    "id": "mix",
+    "kicker": "Commits or pull requests?",
+    "big": "Commits win!",
+    "line": "You made 731 commits and opened 164 pull requests.",
+    "source": "prepared"
+   },
+   {
+    "id": "clock",
+    "kicker": "Night owl alert! Your power hour:",
+    "big": "11 pm",
+    "line": "60% of the commits we checked were made between 9 pm and 5 am.",
+    "source": "prepared"
+   },
+   {
+    "id": "words",
+    "kicker": "Your favourite commit word",
+    "big": "“fix”",
+    "line": "It’s in 40 messages. At least you’re honest.",
+    "stickers": [
+     {
+      "text": "Laziest message: “oops”",
+      "url": "https://github.com/sample-climber/lantern-maps/commit/3"
+     }
+    ],
+    "source": "prepared"
+   },
+   {
+    "id": "merge",
+    "kicker": "Your fastest merge",
+    "big": "41",
+    "unit": "seconds",
+    "line": "From open to merged in route-kit. Did anyone even read it?",
+    "stickers": [
+     {
+      "text": "Your slowest one: 40 days",
+      "url": "https://github.com/trailhead/route-kit/pull/39"
+     }
+    ],
+    "source": "prepared"
+   },
+   {
+    "id": "lines",
+    "kicker": "You added",
+    "big": "37,260",
+    "unit": "lines of code",
+    "line": "And deleted 12,180. That’s the fun part.",
+    "stickers": [
+     {
+      "text": "Biggest one: 2,172 lines",
+      "url": "https://github.com/trailhead/route-kit/pull/39"
+     }
+    ],
+    "source": "prepared"
+   },
+   {
+    "id": "bestie",
+    "kicker": "Your GitHub bestie",
+    "big": "sample-friend",
+    "line": "They reviewed 20 of your pull requests. You owe them a coffee.",
+    "source": "prepared"
+   },
+   {
+    "id": "reviews",
+    "kicker": "Where you review the most",
+    "big": "route-kit",
+    "line": "You reviewed 26 pull requests here. Your teammates say thanks.",
+    "source": "prepared"
+   },
+   {
+    "id": "busiest",
+    "kicker": "Your busiest week",
+    "big": "96",
+    "unit": "contributions",
+    "line": "The week of 6 September was wild. Hope you had snacks.",
+    "stickers": [
+     {
+      "text": "Longest break: 28 days off"
+     }
+    ],
+    "source": "prepared"
+   },
+   {
+    "id": "opensource",
+    "kicker": "Open source",
+    "big": "465",
+    "unit": "contributions beyond your own projects",
+    "line": "You helped out in 2 public projects. The internet owes you one.",
+    "source": "prepared"
+   },
+   {
+    "id": "stars",
+    "kicker": "You gave stars to",
+    "big": "57",
+    "unit": "repos",
+    "line": "You know good code when you see it.",
+    "source": "prepared"
+   },
+   {
+    "id": "fame",
+    "kicker": "Your most famous repo",
+    "big": "lantern-maps",
+    "line": "214 stars so far. People are noticing.",
+    "stickers": [
+     {
+      "text": "245 stars on all your repos"
+     }
+    ],
+    "source": "prepared"
+   },
+   {
+    "id": "title",
+    "kicker": "Your 2026 title is",
+    "big": "Midnight Pull Request Warrior",
+    "line": "164 pull requests opened. You came, you coded, you conquered.",
+    "source": "prepared"
+   }
+  ]
+ },
+ "builtAt": "2026-12-23T10:00:00.000Z"
+}
