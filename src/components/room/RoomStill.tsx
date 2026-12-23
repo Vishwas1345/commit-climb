@@ -20,7 +20,7 @@ const C = {
 /** Middle of each thing in the drawing. */
 const PLACE: Record<SceneId, [number, number]> = {
   hello: [240, 270], repo: [1030, 170], language: [1010, 420], mix: [250, 720], clock: [720, 220], words: [1190, 400], merge: [840, 520],
-  lines: [1420, 780], bestie: [1250, 505], reviews: [1160, 520], opensource: [1395, 350], stars: [640, 90], fame: [1450, 170], busiest: [620, 480], title: [1500, 340],
+  lines: [1420, 780], bestie: [1250, 505], reviews: [1160, 520], opensource: [1395, 350], stars: [640, 90], fame: [1450, 170], busiest: [620, 480], title: [694, 660],
 };
 
 const star = (x: number, y: number, r: number) =>
@@ -281,11 +281,29 @@ export function RoomStill({ content, shown, focus, className, sheet }: Props) {
       <path d="M1322 640h70l-10 66h-50Z" fill={C.cream} />
 
       {content.title && has("title") && (
-        <g>
-          <circle cx={1500} cy={360} r={80} fill={C.sun} opacity={0.18} />
-          <path d="M1472 312h56c0 44-8 62-24 66v22h16v20h-40v-20h16v-22c-16-4-24-22-24-66Z" fill={C.sun} />
-          <path d="M1472 322c-24-4-24 34 4 34M1528 322c24-4 24 34-4 34" fill="none" stroke={C.sun} strokeWidth={7} />
-          <path d={star(1500, 340, 14)} fill={C.ink} />
+        <g transform="translate(0 -24)">
+          {/* The champion */}
+          <path d="M664 760h24v96h-24ZM700 760h24v96h-24Z" fill="#2f4a6d" />
+          <path d="M650 852h38v18h-46c0-10 2-16 8-18ZM700 852h38c6 2 8 8 8 18h-46Z" fill="#ffffff" />
+          <path d="M660 680C628 660 618 634 652 588M728 680C760 660 770 634 736 588" fill="none" stroke="#ff8168" strokeWidth={24} strokeLinecap="round" strokeLinejoin="round" />
+          <rect x={650} y={664} width={88} height={106} rx={30} fill="#ff8168" />
+          <circle cx={694} cy={712} r={21} fill="#ffffff" />
+          <circle cx={694} cy={712} r={17} fill={C.sun} />
+          <path d={star(694, 712, 12)} fill={C.ink} />
+          <circle cx={694} cy={628} r={40} fill="#c98a5e" />
+          <path d="M654 626c-6-52 86-52 80 0-10-20-24-24-40-22s-30 2-40 22Z" fill="#2b2130" />
+          <path d="M652 622c0-58 84-58 84 0" fill="none" stroke="#ffffff" strokeWidth={6} />
+          <rect x={644} y={614} width={15} height={28} rx={7} fill={C.mint} />
+          <rect x={729} y={614} width={15} height={28} rx={7} fill={C.mint} />
+          <circle cx={680} cy={630} r={4.5} fill={C.ink} />
+          <circle cx={708} cy={630} r={4.5} fill={C.ink} />
+          <path d="M682 642h24c-2 16-22 16-24 0Z" fill="#7a2632" />
+          <circle cx={694} cy={520} r={80} fill={C.sun} opacity={0.2} />
+          <path d="M666 478h56c0 44-8 62-24 66v18h16v22h-40v-22h16v-18c-16-4-24-22-24-66Z" fill={C.sun} />
+          <path d="M666 488c-24-4-24 34 4 34M722 488c24-4 24 34-4 34" fill="none" stroke={C.sun} strokeWidth={7} />
+          <path d={star(694, 506, 14)} fill={C.ink} />
+          <circle cx={654} cy={582} r={13} fill="#c98a5e" />
+          <circle cx={734} cy={582} r={13} fill="#c98a5e" />
         </g>
       )}
     </svg>

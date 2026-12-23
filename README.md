@@ -1,6 +1,6 @@
 # Commit Climb
 
-Type a GitHub username and get that person's 2026 in one fun minute: top repo, power hour, favourite commit word, fastest merge, GitHub bestie, stars, best streak, and a title such as "Pull Request Warrior". Every card adds something to a small 3D room: your top repo becomes a neon sign, your fastest merge a stopwatch, your title a trophy.
+Type a GitHub username and get that person's 2026 in one fun minute: top repo, power hour, favourite commit word, fastest merge, GitHub bestie, stars, best streak, and a title such as "Pull Request Warrior". Every card adds something to a small 3D room: your top repo becomes a neon sign, your fastest merge a stopwatch, and at the end you lift a trophy.
 
 At the end there is a poster to download, or a link to share.
 

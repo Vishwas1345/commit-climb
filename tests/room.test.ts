@@ -15,6 +15,11 @@ test("the room holds what the cards say", () => {
   expect(content.bestie?.name).toBe("sample-friend");
 });
 
+test("the champion wears the profile picture of whose year it is", () => {
+  const mine = { ...facts(), avatarUrl: "https://avatars.githubusercontent.com/u/7" };
+  expect(contentOf(mine).avatarUrl).toBe(mine.avatarUrl);
+});
+
 test("a card that is absent leaves nothing in the room", () => {
   const quiet = facts();
   quiet.facts = quiet.facts.filter((fact) => fact.id === "hello");

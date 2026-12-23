@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import type { SceneId } from "@/lib/types";
+import { createChampion } from "./champion";
 import { daylight, MOST_STARS, skyAt, step, type RoomContent } from "./content";
 import { fit, font, neon, picture, wrapText } from "./labels";
 import { place, poseAt } from "./shots";
@@ -37,16 +38,27 @@ export function createRoom(content: RoomContent, { stops, small, full }: Options
   const ball = (r: number) => new THREE.SphereGeometry(r, small ? 20 : 32, small ? 14 : 22);
   const tube = (top: number, bottom: number, h: number, sides = 28) => new THREE.CylinderGeometry(top, bottom, h, sides);
   /** A flat picture that shines by itself. */
-  const sheet = (texture: THREE.Texture, w: number, h: number, parent: THREE.Object3D, x = 0, y = 0, z = 0, lit = false) => {
+  const sheet = (texture: THREE.Texture, w: number, h: number, parent: THREE.Object3D, x = 0, y = 0, z = 0, lit = false, round = false) => {
     // Clear parts must not hide what hangs behind them.
     const more = { map: keep(texture), transparent: true, depthWrite: false };
     const material = keep(lit ? new THREE.MeshBasicMaterial({ ...more, toneMapped: false }) : new THREE.MeshStandardMaterial({ ...more, roughness: 0.9 }));
-    const mesh = new THREE.Mesh(keep(new THREE.PlaneGeometry(w, h)), material);
+    const mesh = new THREE.Mesh(keep(round ? new THREE.CircleGeometry(w / 2, 40) : new THREE.PlaneGeometry(w, h)), material);
     mesh.position.set(x, y, z);
     parent.add(mesh);
     return mesh;
   };
 
+  /** Swaps in a GitHub profile picture once it has arrived. */
+  const loadAvatar = (url: string | undefined, onto: THREE.Mesh) => {
+    if (!url?.startsWith("https://avatars.githubusercontent.com/")) return;
+    new THREE.TextureLoader().setCrossOrigin("anonymous").load(url, (texture) => {
+      if (gone) return texture.dispose();
+      texture.colorSpace = THREE.SRGBColorSpace;
+      (onto.material as THREE.MeshStandardMaterial).map = keep(texture);
+    });
+  };
+
+  let gone = false;
   const items: Item[] = [];
   /** A thing that jumps into the room when its card comes up. */
   const item = (id: SceneId, x: number, y: number, z: number, turn = 0) => {
@@ -436,13 +448,7 @@ export function createRoom(content: RoomContent, { stops, small, full }: Options
       0.58, 0.58, frame, 0, 0.06, 0.045,
     );
     // Until the picture arrives, or if it never does, the frame shows the first letter.
-    if (avatarUrl.startsWith("https://avatars.githubusercontent.com/")) {
-      new THREE.TextureLoader().setCrossOrigin("anonymous").load(avatarUrl, (texture) => {
-        if (gone) return texture.dispose();
-        texture.colorSpace = THREE.SRGBColorSpace;
-        (photo.material as THREE.MeshStandardMaterial).map = keep(texture);
-      });
-    }
+    loadAvatar(avatarUrl, photo);
   }
 
   let duck: THREE.Group | null = null;
@@ -559,17 +565,36 @@ export function createRoom(content: RoomContent, { stops, small, full }: Options
     }
   }
 
-  let trophy: THREE.Group | null = null;
+  let champion: { group: THREE.Group; move: ReturnType<typeof createChampion>; since: number } | null = null;
   const beam = new THREE.PointLight("#ffd27a", 0, 4, 1.6);
-  beam.position.set(-2.9, 3.4, -0.7);
+  beam.position.set(0.1, 3.3, 1.2);
   root.add(beam);
   if (content.title) {
-    trophy = item("title", -3.62, 2.1, -0.98, 0.95);
+    const group = item("title", -0.95, 0.04, -0.15, 0.6);
+    const trophy = new THREE.Group();
     const gold = keep(new THREE.MeshStandardMaterial({ color: C.gold, roughness: 0.32, metalness: 0.25, emissive: "#a35c00", emissiveIntensity: 0.35 }));
     add(box(0.42, 0.18, 0.42, 0.04), C.dark, trophy, 0, 0.09, 0);
     const cup = [[0.13, 0.18], [0.12, 0.22], [0.045, 0.28], [0.045, 0.4], [0.16, 0.48], [0.25, 0.62], [0.28, 0.88], [0.25, 0.88], [0.21, 0.64], [0.02, 0.52]];
     add(new THREE.LatheGeometry(cup.map(([x, y]) => new THREE.Vector2(x, y)), 40), gold, trophy);
     for (const side of [-1, 1]) add(new THREE.TorusGeometry(0.12, 0.026, 10, 28), gold, trophy, side * 0.3, 0.7, 0);
+    champion = { group, move: createChampion(group, trophy, { add, box, ball }), since: 0 };
+    // Their own profile picture as a round patch on the hoodie, or a star
+    const patch = sheet(
+      picture(128, 128, (pen, w, h) => {
+        pen.fillStyle = C.sun;
+        pen.fillRect(0, 0, w, h);
+        pen.fillStyle = INK;
+        pen.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+          pen.lineTo(w / 2 + Math.cos(a) * (i % 2 ? 20 : 46), h / 2 + 4 + Math.sin(a) * (i % 2 ? 20 : 46));
+        }
+        pen.fill();
+      }),
+      0.33, 0.33, group.children[0], 0, 1.08, 0.285, false, true,
+    );
+    add(new THREE.TorusGeometry(0.17, 0.018, 10, 44), "#ffffff", group.children[0], 0, 1.08, 0.28);
+    loadAvatar(content.avatarUrl, patch);
   }
 
   /* ---------- moving it ---------- */
@@ -578,7 +603,6 @@ export function createRoom(content: RoomContent, { stops, small, full }: Options
   const own = [new THREE.Color(skyTop), new THREE.Color(skyLow)];
   const at = (id: SceneId) => stops.indexOf(id);
   const last = stops.length - 1;
-  let gone = false;
   let time = 0;
   let clock = 0;
   let storm = 0;
@@ -644,12 +668,15 @@ export function createRoom(content: RoomContent, { stops, small, full }: Options
     if (watch) watch.rotation.z = isOn(watch) ? Math.sin(time * 26) * 0.05 * Math.max(0, Math.sin(time * 1.1) - 0.75) * 4 : 0;
     hanging.forEach((group, i) => (group.rotation.z = Math.sin(time * 0.8 + i) * 0.09));
 
-    // The last card starts at the trophy, then steps back until the whole room is in view.
+    // The last card starts at the champion, then steps back until the whole room is in view.
     const arrived = !full && last > 0 && stops[last] === "title" && here > last - 0.12;
     restful = arrived ? restful + delta : 0;
-    out = damp(out, restful > 2.4 ? 1 : 0, restful > 2.4 ? 1.5 : 5, delta);
-    if (trophy) trophy.rotation.y = 0.95 + (isOn(trophy) ? Math.sin(time * 0.7) * 0.35 : 0);
-    beam.intensity = isOn(trophy) ? 5 : 0;
+    out = damp(out, restful > 4 ? 1 : 0, restful > 4 ? 1.5 : 5, delta);
+    if (champion) {
+      champion.since = isOn(champion.group) ? champion.since + delta : 0;
+      champion.move(champion.since, time, reduced);
+    }
+    beam.intensity = champion && isOn(champion.group) ? 6 : 0;
 
     const pose = poseAt(stops, here, out);
     pose.turn += Math.sin(time * 0.24) * 1.6;

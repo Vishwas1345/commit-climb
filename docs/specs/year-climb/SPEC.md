@@ -63,7 +63,7 @@ The year is 1 January to 31 December 2026, up to today. Each week sets the heigh
 | Stars given | Paper stars on strings, 24 at most |
 | Fame | A gold plaque with the number of stars |
 | Busiest week | Rain outside, pizza boxes, mugs and crumpled paper inside |
-| Title | A trophy on the shelf. Then the view steps back to show the whole room |
+| Title | A person with headphones lifts a trophy and jumps for joy, with the profile picture on their hoodie. Then the view steps back to show the whole room |
 
 The poster, the share image and the version without movement show the same room as a flat drawing.
 

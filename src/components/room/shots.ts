@@ -31,7 +31,7 @@ export const SHOTS: Record<SceneId, Shot> = {
   stars: shot([-1.7, 3.45, -0.8], 26, 0, 1.7, 1.6),
   fame: shot([3.45, 2.95, -2.9], 10, 4, 1.05, 0.75),
   busiest: shot([-0.9, 1.6, -0.9], 22, 14, 2.5, 2),
-  title: shot([-3.6, 2.7, -0.95], 58, 6, 1.05, 0.75),
+  title: shot([-0.95, 1.9, -0.15], 30, 7, 2.15, 1.1),
 };
 
 export type Pose = { at: THREE.Vector3; turn: number; tilt: number; size: number; half: number };

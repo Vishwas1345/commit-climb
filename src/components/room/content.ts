@@ -21,7 +21,10 @@ export type RoomContent = {
   stars?: number;
   fame?: number;
   busiest?: boolean;
+  /** The person with the trophy. */
   title?: boolean;
+  /** Their profile picture, worn on the hoodie. */
+  avatarUrl?: string;
 };
 
 const SHORT: Record<string, string> = { second: "s", minute: "m", hour: "h", day: "d" };
@@ -47,6 +50,7 @@ export function contentOf(facts: YearFacts): RoomContent {
     fame: fame && Number(fame.stars),
     busiest: !!of("busiest"),
     title: !!of("title"),
+    avatarUrl: of("title") && facts.avatarUrl,
   };
 }
 
