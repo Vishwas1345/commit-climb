@@ -385,7 +385,7 @@ export function buildFacts(raw: RawYear): YearFacts | null {
     stars(),
     fame(),
   ]);
-  // The cards are spread over the year. Only the busiest week has a place of its own on the mountain.
+  // The cards are spread over the year. Only the busiest week has a place of its own.
   const stops: SceneFacts[] = cards.map(({ id }, i) => ({
     id,
     week: Math.round(((i + 1) / (cards.length + 1)) * lastWeek),

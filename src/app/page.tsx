@@ -1,4 +1,4 @@
-import { LandingMountain } from "@/components/story/LandingMountain";
+import { LandingRoom } from "@/components/story/LandingRoom";
 import { LoginForm } from "@/components/story/LoginForm";
 import { YEAR } from "@/lib/types";
 
@@ -7,7 +7,7 @@ const OPT_OUT_URL = process.env.NEXT_PUBLIC_OPT_OUT_URL;
 export default function Home() {
   return (
     <main className="landing">
-      <LandingMountain />
+      <LandingRoom />
       <p className="wordmark">Commit Climb</p>
       <div className="landing-box">
         <h1>Your {YEAR} on GitHub, but fun</h1>
