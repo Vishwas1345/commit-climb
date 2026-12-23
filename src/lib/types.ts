@@ -1,4 +1,4 @@
-// The contract between the data, the words, the mountain and the page.
+// The contract between the data, the words, the room and the page.
 
 export const YEAR = 2026;
 
@@ -34,7 +34,7 @@ export type Fact = {
 
 export type SceneFacts = {
   id: SceneId;
-  /** Index into YearFacts.weeks where the lantern stands. */
+  /** Index into YearFacts.weeks. Decides the order of the cards. */
   week: number;
 };
 

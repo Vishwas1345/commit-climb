@@ -16,7 +16,7 @@ Year-end recaps for developers are mostly dry lists of numbers. People want what
 ## How they use it
 
 1. They open the site and type a GitHub username. There is no login.
-2. While the year is gathered, they fly through the dark towards the mountain and the username forms out of particles.
+2. While the year is gathered, they fly through the dark and the username forms out of particles.
 3. They scroll or press Next. Each card shows one thing: a short label, one big answer and one joke.
 4. A small link on every card opens the proof on GitHub.
 5. At the end they get their title with a badge, and a poster to download or share as a link.
@@ -42,10 +42,30 @@ The year is 1 January to 31 December 2026, up to today. Each week sets the heigh
 | Open source | Contributions to public projects outside their own account |
 | Stars given | How many public repos they starred this year |
 | Fame | Their own repo with the most stars, from ten stars up |
-| Busiest week | The week with the most contributions, in a storm, and the longest break |
+| Busiest week | The week with the most contributions, and the longest break |
 | Title | A fun name such as "Pull Request Warrior". AI makes it up when it is on, and we have our own names when it is off |
 
-**The look:** bright paper cards in front of a handmade paper mountain at night. Every hill is a week, and tall hills are busy weeks. Round, friendly type at normal sizes.
+**The look:** bright paper cards in front of a small 3D room at night, with a cat asleep on a beanbag. The room starts almost empty and every card adds its own thing, so no two rooms are the same. Round, friendly type at normal sizes.
+
+| Card | What appears in the room |
+|---|---|
+| Hello | The room, with a board on the wall that has one light per week |
+| Top repo | A neon sign with its name. It stays dark until the guess is made |
+| Language | The computer screen turns on and shows it |
+| Commits or pull requests | Two towers of blocks, as tall as the numbers compare |
+| Power hour | A wall clock, and the sky outside turns to that hour |
+| Commit words | A sticky note with the laziest message |
+| Fastest merge | A stopwatch stopped at that time |
+| Lines | Piles of paper, more for more lines |
+| Bestie | Their picture in a frame on the desk |
+| Reviews | A rubber duck with glasses |
+| Open source | A globe |
+| Stars given | Paper stars on strings, 24 at most |
+| Fame | A gold plaque with the number of stars |
+| Busiest week | Rain outside, pizza boxes, mugs and crumpled paper inside |
+| Title | A trophy on the shelf. Then the view steps back to show the whole room |
+
+The poster, the share image and the version without movement show the same room as a flat drawing.
 
 ### What people see
 
@@ -104,7 +124,7 @@ The year is 1 January to 31 December 2026, up to today. Each week sets the heigh
 - [ ] When a repo name contains instructions to the AI, the story does not follow them.
 - [ ] When the same username is opened twice in a day, the second visit shows the saved wrap.
 - [ ] When reduced motion is on, there is no camera movement and all words and links are present.
-- [ ] When a link is shared, the preview shows that person's own mountain.
+- [ ] When a link is shared, the preview shows that person's own room.
 - [ ] When the poster is downloaded, it is readable on a phone.
 - [ ] When someone has opted out, their wrap cannot be opened or created.
 
@@ -113,3 +133,4 @@ The year is 1 January to 31 December 2026, up to today. Each week sets the heigh
 1. **Name:** Commit Climb. It says what it is. On 23 December the npm name was free and commitclimb.com looked unregistered.
 2. **Opt-out:** people open an issue on our public GitHub repository from their own account, and we handle it by hand. The issue proves who they are, so we need no login system.
 3. **Fun first (23 December):** after trying the first version, we chose short cards and jokes over a story about climbing. The proof links stay, but small.
+4. **A room instead of a mountain (23 December):** the mountain only showed busy weeks. In a room every card has a thing of its own.

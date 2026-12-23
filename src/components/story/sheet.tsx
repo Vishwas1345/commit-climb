@@ -1,13 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { contourPaths, trailPoint } from "@/lib/terrain";
+import type { RoomContent } from "@/components/room/content";
+import { RoomStill, SIGN } from "@/components/room/RoomStill";
 import type { Wrap, YearFacts } from "@/lib/types";
 
 // Shared by the poster and the share image. Both are drawn by next/og, which reads .woff but not .woff2.
-
-const INK = "#0e1a2b";
-/** Low land to high land. */
-const LAND = ["#15263a", "#1b2f46", "#243b55", "#324b66", "#4a617a", "#6d8092", "#97a09f", "#bdb8a9", "#d8d0be", "#e9e1d0"];
 
 const [round, roundExt, sans, sansExt, sansBold] = await Promise.all([
   readFile(join(process.cwd(), "node_modules/@fontsource/fredoka/files/fredoka-latin-600-normal.woff")),
@@ -77,35 +74,34 @@ export function twoRowSize(text: string, width: number, most: number): number {
   return size;
 }
 
-type MapProps = { heights: number[]; width: number; height: number; lantern: number; camps?: number[]; scale?: number };
+type PictureProps = { content: RoomContent; width: number; height: number; box: [number, number, number, number] };
 
-/** The year seen from above: filled contours, the walked trail and the lantern. */
-export function ContourMap({ heights, width, height, lantern, camps = [], scale = 1 }: MapProps) {
-  const size = { width, height };
-  const trail = Array.from({ length: (heights.length - 1) * 4 + 1 }, (_, i) => trailPoint(heights, i / 4, size));
-  const line = trail.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join("");
-  const light = trailPoint(heights, lantern, size);
+/** The flat room for next/og, which cannot draw words inside a drawing: the sign's name goes on top. */
+export function RoomPicture({ content, width, height, box }: PictureProps) {
+  const scale = width / box[2];
+  const repo = content.repo && drawable(content.repo) ? content.repo : undefined;
   return (
-    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
-      {contourPaths(heights, size).map(({ d, level }) => (
-        <path
-          key={level}
-          d={d}
-          fill={LAND[Math.round(level * (LAND.length - 1))]}
-          fillRule="evenodd"
-          stroke={INK}
-          strokeWidth={1.1 * scale}
-        />
-      ))}
-      <path d={line} fill="none" stroke={INK} strokeWidth={7 * scale} strokeLinecap="round" strokeLinejoin="round" opacity={0.55} />
-      <path d={line} fill="none" stroke="#ffb454" strokeWidth={3.4 * scale} strokeLinecap="round" strokeLinejoin="round" />
-      {camps.map((week) => {
-        const { x, y } = trailPoint(heights, week, size);
-        return <circle key={week} cx={x} cy={y} r={6 * scale} fill={INK} stroke="#ffb454" strokeWidth={3 * scale} />;
-      })}
-      <circle cx={light.x} cy={light.y} r={30 * scale} fill="#ffb454" opacity={0.14} />
-      <circle cx={light.x} cy={light.y} r={19 * scale} fill="#ffb454" opacity={0.28} />
-      <circle cx={light.x} cy={light.y} r={10 * scale} fill="#ffb454" stroke={INK} strokeWidth={2.5 * scale} />
-    </svg>
+    <div style={{ display: "flex", position: "relative", width, height }}>
+      <RoomStill content={{ ...content, repo }} sheet={{ width, height, box }} />
+      {repo && (
+        <div
+          style={{
+            display: "flex",
+            position: "absolute",
+            justifyContent: "center",
+            alignItems: "center",
+            left: (SIGN.x - SIGN.width / 2 - box[0]) * scale,
+            top: (SIGN.y - SIGN.height / 2 - box[1]) * scale,
+            width: SIGN.width * scale,
+            height: SIGN.height * scale,
+            color: "#fff6dc",
+            fontFamily: "Round, RoundExt",
+            fontSize: Math.min(52, 360 / (0.57 * repo.length)) * scale,
+          }}
+        >
+          {repo}
+        </div>
+      )}
+    </div>
   );
 }

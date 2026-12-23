@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Bright paper cards in front of a handmade mountain at night. */
+/* Bright paper cards in front of a small room at night. */
 :root {
   --night: #0e1a2b;
   --night-deep: #08111d;
@@ -231,7 +231,8 @@ a.wordmark {
   margin: 0.75rem 0 1.5rem;
 }
 
-.landing-box button {
+.landing-box button,
+.landing-box .solid {
   background: var(--ink);
   color: #fff;
 }

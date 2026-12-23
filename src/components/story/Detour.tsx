@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { MountainStill } from "@/components/mountain/MountainStill";
+import { EXAMPLE_ROOM } from "@/components/room/content";
+import { RoomStill } from "@/components/room/RoomStill";
 import { YEAR, type WrapErrorCode } from "@/lib/types";
-import { EXAMPLE_HEIGHTS } from "./example-year";
 import { LoginForm } from "./LoginForm";
 
 type Code = WrapErrorCode | "timeout";
@@ -52,12 +52,12 @@ export function Detour({ code, login }: { code: Code; login: string }) {
   return (
     <main className="detour">
       <div className="detour-still" aria-hidden="true">
-        <MountainStill heights={EXAMPLE_HEIGHTS} week={0} className="still" />
+        <RoomStill content={EXAMPLE_ROOM} shown={[]} className="still" />
       </div>
       <Link href="/" className="wordmark">
         Commit Climb
       </Link>
-      <div className="detour-words">
+      <div className="detour-words landing-box">
         <h1>{title}</h1>
         <p className="lead">{body}</p>
         {next === "correct" && <LoginForm initial={login} submit="Try this name" />}
