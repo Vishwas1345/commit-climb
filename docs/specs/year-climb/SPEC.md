@@ -95,8 +95,9 @@ The year is 1 January to 31 December 2026, up to today. Each week sets the heigh
 - **Two people opening a new name together** share one wrap, so we do not pay twice.
 - **Removed or newly private work** disappears at the next refresh. A refresh starts when someone opens the page, also after the year ends.
 - **Samples are named as samples.** Commit times and words come from up to 800 commits. Lines, merges and the bestie come from up to 100 pull requests, because reading them all is too slow.
+- **Names typed into the box are remembered,** with a count and dates, and the owner can get an email about them. The page says that names are remembered. Nothing about the visitor is stored, and we never claim to know who typed a name.
 - **No swearing from commit messages** ends up on a card.
-- **Opted-out people** are not named as anyone's bestie, have their saved wrap deleted, and the name shows a neutral "not available" page.
+- **Opted-out people** are not named as anyone's bestie, have their saved wrap and lookup count deleted, and the name shows a neutral "not available" page.
 
 ## Impact
 

@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LOGIN_PATTERN } from "@/lib/types";
+import { rememberTyped } from "./typed-name";
 
 /** People paste "@name" and profile links as often as they type the bare name. */
 const clean = (typed: string) =>
@@ -30,6 +31,7 @@ export function LoginForm({ initial = "", submit = "Show my year" }: Props) {
       input.current?.focus();
       return;
     }
+    rememberTyped(login);
     const path = `/${login}`;
     // The router ignores a push to the page we are on, and "try the same name again" is a fair request.
     if (path === pathname) window.location.reload();
@@ -63,7 +65,7 @@ export function LoginForm({ initial = "", submit = "Show my year" }: Props) {
         </button>
       </div>
       <p id="login-help" className="login-help" role="status" data-problem={problem ? "" : undefined}>
-        {problem || "No login. We only look at public stuff."}
+        {problem || "No login. We only look at public stuff, and remember the names people look up."}
       </p>
     </form>
   );

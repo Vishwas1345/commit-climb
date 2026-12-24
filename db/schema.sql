@@ -14,3 +14,12 @@ create table if not exists opt_outs (
   login text primary key check (login = lower(login)),
   created_at timestamptz not null default now()
 );
+
+-- Names people typed in, so the owner can see who is curious. Nothing about the visitor.
+create table if not exists lookups (
+  login text primary key check (login = lower(login)),
+  times integer not null default 1,
+  first_at timestamptz not null default now(),
+  last_at timestamptz not null default now(),
+  emailed_at timestamptz
+);
