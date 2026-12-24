@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildFacts } from "@/lib/facts";
+import { TITLES } from "@/lib/titles";
 import type { RawCommit, RawPull, RawRepo, RawShare, RawYear } from "@/lib/github";
 
 const DAY = 86_400_000;
@@ -11,6 +12,11 @@ function makeWeeks(totals: Record<number, number>) {
     start: i === 0 ? "2026-01-01" : iso(Date.parse("2026-01-04") + (i - 1) * 7 * DAY),
     total: totals[i] ?? 0,
   }));
+}
+
+/** A run of active days, with a day off before and after it. */
+function makeDays(length: number) {
+  return Array.from({ length: 365 }, (_, i) => ({ date: iso(Date.parse("2026-01-01") + i * DAY), total: i >= 5 && i < 5 + length ? 2 : 0 }));
 }
 
 function repo(name: string, days: Record<string, number>, extra: Partial<RawRepo> = {}): RawRepo {
@@ -241,13 +247,14 @@ describe("fame", () => {
 });
 
 describe("title", () => {
-  const weeks = makeWeeks({ 1: 400 });
+  // On and off all year, so no special title fits.
+  const weeks = makeWeeks(Object.fromEntries(Array.from({ length: 26 }, (_, i) => [i * 2, 20])));
   const role = (extra: Partial<RawYear>) => fact(year({ weeks, ...extra }), "title")!.values.role;
 
   it.each([
     ["pullRequests", { commits: 700, pullRequests: 116, reviews: 4 }],
     ["commits", { commits: 700, pullRequests: 20 }],
-    ["reviews", { commits: 100, pullRequests: 30, reviews: 80 }],
+    ["reviews", { commits: 100, pullRequests: 60, reviews: 80 }],
     ["issues", { commits: 8, issues: 40 }],
   ] as const)("goes to %s", (expected, work) => {
     expect(role({ counts: counts(work) })).toBe(expected);
@@ -255,5 +262,50 @@ describe("title", () => {
 
   it("prefers open source over plain commits when most work is in other people's projects", () => {
     expect(role({ counts: counts({ commits: 100 }), shares: [share("bob/lamp", { commits: 90 })] })).toBe("opensource");
+  });
+
+  const merge = (seconds: number): RawPull => ({
+    repo: "ada/maps", url: "https://github.com/ada/maps/pull/1", createdAt: "2026-03-01T10:00:00Z",
+    mergedAt: new Date(Date.parse("2026-03-01T10:00:00Z") + seconds * 1000).toISOString(), added: 10, deleted: 2, reviewers: [],
+  });
+
+  it("gives the title to whatever stands out most", () => {
+    const total = weeks.reduce((sum, week) => sum + week.total, 0);
+    expect(role({ pulls: [merge(7)] })).toBe("speedrunMerger");
+    // 26 times last year is as far as that title goes, so it beats 7 seconds.
+    expect(role({ pulls: [merge(7)], before: total / 26 })).toBe("rocketCoder");
+  });
+
+  it("does not count a title that is only just reached", () => {
+    expect(role({ pulls: [merge(29)], counts: counts({ commits: 700, pullRequests: 116 }) })).toBe("pullRequests");
+  });
+
+  it("moves on to the next title instead of giving full points to the easier one", () => {
+    const run = (length: number) => makeDays(length);
+    expect(role({ days: run(99) })).toBe("streakKeeper");
+    expect(role({ days: run(330) })).not.toBe("streakKeeper");
+  });
+
+  it("keeps Midnight away from titles that already name a time", () => {
+    const night = fact(year({ weeks, commits: commits(40, "2026-03-03T02:10:00+01:00") }), "title")!.values;
+    expect(["vampireCoder", "clockworkCoder"]).toContain(night.role);
+    expect(night).not.toHaveProperty("style");
+  });
+
+  it("gives anyone below 50 contributions the cosy one, whatever else they did", () => {
+    expect(role({ weeks: makeWeeks({ 1: 49 }), pulls: [merge(1)] })).toBe("quiet");
+  });
+
+  it("has 100 different titles that fit on the poster, each with a sensible line", () => {
+    const titles = Object.values(TITLES);
+    expect(titles).toHaveLength(100);
+    expect(new Set(titles.map(({ name }) => name)).size).toBe(100);
+    for (const { name, line } of titles) {
+      expect(name).toMatch(/^[A-Z][A-Za-z ]{5,21}$/);
+      for (const shown of [1, 47, 1_234_567]) {
+        expect(line(shown)).not.toMatch(/undefined|NaN/);
+        expect(line(shown).length).toBeLessThan(120);
+      }
+    }
   });
 });

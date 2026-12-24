@@ -19,7 +19,7 @@ Year-end recaps for developers are mostly dry lists of numbers. People want what
 2. While the year is gathered, they fly through the dark towards the mountain and the username forms out of particles.
 3. They scroll or press Next. Each card shows one thing: a short label, one big answer and one joke.
 4. A small link on every card opens the proof on GitHub.
-5. At the end they get their title with a badge, and a poster to download or share as a link.
+5. At the end they get one of 100 titles with a badge, and a poster to download or share as a link.
 
 ## How it works in the app
 
@@ -48,6 +48,8 @@ The year is 1 January to 31 December 2026, up to today. Each week sets the heigh
 **The look:** bright paper cards in front of a handmade paper mountain. Round, friendly type at normal sizes.
 
 **The climb:** a small climber with a lantern and the person's picture on a flag goes up one mountain. The path only ever goes up, and busy weeks climb fastest. Every tower beside the path is a week. It starts in a dark forest, passes rock and snow, rises above the clouds and ends at sunrise.
+
+**The title:** there are 100. Of these, 93 are special: each measures one thing, such as the fastest merge or the longest streak, and scores it from 1 (just made it) to 10 (as far as it goes). The highest score wins, and the rarer title wins a tie. A few easy ones cannot reach 10. When nothing scores at least 3, the person gets one of 7 plain titles for what they did most, and below 50 contributions it is always Cozy Coder. The levels were tuned on 113 public accounts, so that no title goes to more than about 1 in 10 active people. "Midnight", "Sunrise" or "Weekend" goes in front when that habit clearly stands out, except on titles that already name a time.
 
 **What happens at the stops**, because a fact you see happen is more fun than one you read:
 
