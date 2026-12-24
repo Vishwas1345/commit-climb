@@ -12,10 +12,12 @@ type Props = {
   first: boolean;
   /** Asks before it shows the top repo. */
   quiz: boolean;
+  /** Told once the guess is made. */
+  onSolve?: () => void;
 };
 
 /** One paper card: a small label, one big answer, one line and a picture of the numbers. */
-export function CardFace({ card, avatarUrl, next, first, quiz }: Props) {
+export function CardFace({ card, avatarUrl, next, first, quiz, onSolve }: Props) {
   const { id, kicker, big, unit, line, stickers, fact } = card;
   const isNumber = /^[\d,]+\+?$/.test(big);
   const buddy = id === "bestie" ? String(fact.values.buddy) : null;
@@ -85,7 +87,7 @@ export function CardFace({ card, avatarUrl, next, first, quiz }: Props) {
       )}
       <div className="card">
         {quiz && id === "repo" && fact.bars && fact.bars.length > 1 ? (
-          <RepoQuiz answer={fact.bars[0].name} names={fact.bars.map((bar) => bar.name)} titleId={`${id}-title`}>
+          <RepoQuiz onSolve={onSolve} answer={fact.bars[0].name} names={fact.bars.map((bar) => bar.name)} titleId={`${id}-title`}>
             {face}
           </RepoQuiz>
         ) : (

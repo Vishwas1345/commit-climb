@@ -1,5 +1,6 @@
 import type { Wrap } from "@/lib/types";
-import { ContourMap, sheetName, tilesOf, titleOf, twoRowSize } from "./sheet";
+import { MountainPicture } from "@/components/mountain/MountainStill";
+import { sheetName, tilesOf, titleOf, twoRowSize } from "./sheet";
 
 const TILES = ["#ff8f73", "#7fd6b0", "#8cc8f2", "#c9adf0", "#fff3d6", "#ffffff"];
 const ROUND = "Round, RoundExt";
@@ -16,8 +17,8 @@ export function PosterSheet({ wrap }: { wrap: Wrap }) {
       <div style={{ display: "flex", fontFamily: ROUND, fontSize: Math.min(52, 940 / (0.57 * (name.length + 7))) }}>{`${name}’s ${facts.year}`}</div>
       <div style={{ display: "flex", flexGrow: 1, alignItems: "center", fontFamily: ROUND, fontSize: twoRowSize(title, 960, 150), lineHeight: 1 }}>{title}</div>
       <div style={{ display: "flex", position: "relative", width: 992, height: 430, background: "#0e1a2b", borderRadius: 40, overflow: "hidden" }}>
-        <div style={{ display: "flex", position: "absolute", left: -124, top: -95 }}>
-          <ContourMap heights={facts.heights} width={1240} height={620} lantern={facts.weeks.length - 1} camps={facts.scenes.map((scene) => scene.week)} scale={1.5} />
+        <div style={{ display: "flex", position: "absolute", left: 0, top: -48, width: 992, height: 620 }}>
+          {MountainPicture({ id: "poster", heights: facts.heights, week: facts.weeks.length - 1, whole: true, fill: true })}
         </div>
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 20, marginTop: 24 }}>

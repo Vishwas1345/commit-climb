@@ -1,4 +1,4 @@
-// Turns weekly heights into one paper mountain range. Pure: the 3D scene, the flat
+// Turns weekly heights into one paper mountain to climb. Pure: the 3D scene, the flat
 // stills and the poster all read the same field, so they always show the same place.
 //
 // World axes: x runs along the year, z towards the viewer, y up.
@@ -11,6 +11,8 @@ export type Piece = { outline: Ring; holes: Ring[] };
 export type Sheet = { index: number; bottom: number; top: number; pieces: Piece[] };
 export type Grid = { cols: number; rows: number; cell: number; x0: number; z0: number; data: Float32Array };
 export type TrailPoint = { x: number; y: number; z: number };
+/** What the climb needs from the land, in weeks: flat places to stop, gaps to cross and walls to climb. */
+export type Route = { ledges: number[]; gaps: { id: string; from: number; to: number }[]; cliffs: number[] };
 
 export type Terrain = {
   sheets: Sheet[];
@@ -25,14 +27,22 @@ export type Terrain = {
   surfaceAt: (x: number, z: number) => number;
   /** Where the trail is at a week. Fractions fall between two weeks. */
   trailAt: (week: number) => TrailPoint;
+  /** The same, but straight across a gap instead of down into it. */
+  pathAt: (week: number) => TrailPoint;
   weeks: number;
+  route: Route;
 };
 
-export const LAND = { width: 58, depth: 28, x0: -29, z0: -15.5 } as const;
-export const TRAIL_LENGTH = 41;
+export const LAND = { width: 92, depth: 38, x0: -46, z0: -21 } as const;
+export const TRAIL_LENGTH = 56;
+const NO_ROUTE: Route = { ledges: [], gaps: [], cliffs: [] };
 
 const FLOOR = 0.7;
-const RISE = 5.6;
+/** How far the trail climbs in a year, and how much a busy week adds to the crest beside it. */
+const CLIMB = 11.5;
+const RISE = 3;
+const CLIFF = 1.1;
+const GAP = 3.4;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -109,25 +119,34 @@ function sample(values: number[], at: number) {
   return lerp(values[i], values[i + 1], smooth(0, 1, p - i));
 }
 
-type Field = { height: (x: number, z: number) => number; trail: (week: number) => TrailPoint; weeks: number };
+type Field = { height: (x: number, z: number) => number; trail: (week: number) => TrailPoint; path: (week: number) => TrailPoint; weeks: number };
 
-function createField(heights: readonly number[]): Field {
+function createField(heights: readonly number[], route: Route = NO_ROUTE): Field {
   const raw = cleanHeights(heights);
   const weeks = raw.length;
   // The person's own year decides the small ridges, so no two mountains share them.
   const seed = raw.reduce((h, v, i) => (Math.imul(h, 31) + Math.round(v * 997) + i) | 0, 7) & 0xffff;
 
-  // Close to the trail the land follows each week. Further away it only remembers the season,
-  // which is what makes spurs and shoulders instead of a row of bars.
+  // Close to the trail the crest follows each week. Further away it only remembers the season.
   const near = blur(raw, 0.78);
   const mid = blur(raw, 1.9);
-  const far = blur(raw, 4.2);
 
   const span = Math.max(1, weeks - 1);
   const weekAt = (x: number) => (weeks === 1 ? 0 : (x / TRAIL_LENGTH + 0.5) * span);
   const trailX = (week: number) => (weeks === 1 ? 0 : (clamp(week, 0, span) / span - 0.5) * TRAIL_LENGTH);
   const trailZ = (x: number) =>
     1.4 + 2.3 * Math.sin(x * 0.235 + 0.5) + 0.95 * Math.sin(x * 0.61 + 2.1) + 0.28 * Math.sin(x * 1.55 + 1);
+
+  // Every week lifts the trail, and a busy week lifts it further. It never goes back down.
+  const climbed = [0];
+  for (let w = 1; w < weeks; w++) climbed.push(climbed[w - 1] + 0.3 + near[w]);
+  const whole = climbed[weeks - 1] || 1;
+  const climbAt = (week: number) =>
+    (sample(climbed, week) / whole) * CLIMB + route.cliffs.reduce((sum, at) => sum + CLIFF * smooth(at - 0.12, at + 0.12, week), 0);
+  const ledges = route.ledges.map((week) => {
+    const x = trailX(week);
+    return { x, z: trailZ(x), y: FLOOR + climbAt(week) };
+  });
 
   const height = (x: number, z: number) => {
     const side = z - trailZ(x);
@@ -136,18 +155,20 @@ function createField(heights: readonly number[]): Field {
     // Bend the land more the further it is from the trail.
     const bend = loose * (2.6 * noise(x * 0.17 + 9, z * 0.17, seed) + 0.9 * noise(x * 0.46, z * 0.46 + 4, seed + 3));
     const week = weekAt(x + bend);
-    const season = lerp(
-      lerp(sample(near, week), sample(mid, week), smooth(0.2, 2.2, away)),
-      sample(far, week),
-      smooth(2, 7, away),
-    );
-    const ridgeHeight = RISE * Math.pow(season, 1.12);
+    // Beyond the summit the mountain falls away.
+    const beyond = Math.max(0, x + bend * 0.4 - TRAIL_LENGTH / 2);
+    const tail = Math.exp(-Math.pow(beyond / 6.5, 1.5));
+    const climb = climbAt(week) * tail;
+    const top = 1 - smooth(span - 4, span - 1, week);
 
     // The crest stands a little behind the trail, so the path crosses the face we look at.
-    const crest = 1.35 + 0.55 * noise(x * 0.3, 7.7, seed + 5);
-    const width = (side < -crest ? 2.5 : 3.1) + ridgeHeight * 0.42;
+    const crest = (1.35 + 0.55 * noise(x * 0.3, 7.7, seed + 5)) * top;
+    const width = (side < -crest ? 2.7 : 3.4) + climb * 0.42;
     const fall = (d: number) => Math.exp(-Math.pow(d / width, 1.3));
     const profile = fall(Math.abs(side + crest)) / fall(crest);
+    // Each week is a tower on the crest: tall for a busy one.
+    const season = lerp(sample(near, week), sample(mid, week), smooth(3, 6, away));
+    const tower = RISE * Math.pow(season, 1.12) * Math.exp(-Math.pow((side + 3.1) / 1.5, 2)) * smooth(0, -1.6, side) * top;
 
     const spur = ridges(x * 0.21 + 3, z * 0.17 + 8, seed + 11);
     const carve = lerp(1, 0.5 + 0.95 * spur, smooth(0.3, 2.6, away));
@@ -156,21 +177,44 @@ function createField(heights: readonly number[]): Field {
 
     // The model ends in an uneven torn shore, never at a straight edge.
     const shore = 1 + 0.16 * noise(x * 0.16, z * 0.16, seed + 41) + 0.05 * noise(x * 0.6, z * 0.6, seed + 43);
-    const ex = Math.abs(x) / (LAND.width / 2 - 0.8);
+    const ex = Math.abs(x - (LAND.x0 + LAND.width / 2)) / (LAND.width / 2 - 0.8);
     const ez = Math.abs(z - (LAND.z0 + LAND.depth / 2)) / (LAND.depth / 2 - 0.6);
     const edge = Math.pow(Math.pow(ex, 3.4) + Math.pow(ez, 3.4), 1 / 3.4) * shore;
     const inland = 1 - smooth(0.74, 1, edge);
 
-    return (FLOOR * lerp(1, 0.75, loose) + ridgeHeight * profile * carve + hills) * inland - 0.35 * (1 - inland);
+    let land = (FLOOR * lerp(1, 0.75, loose) + (climb * profile + tower) * carve + hills) * inland - 0.35 * (1 - inland);
+    // In front of the trail nothing stands higher than the trail, so the climber is always in view.
+    if (side > 0) land = Math.min(land, FLOOR + climbAt(weekAt(x)) - 0.22 * Math.max(0, side - 0.4));
+
+    let nearest = Infinity;
+    let floor = 0;
+    for (const ledge of ledges) {
+      const d = Math.hypot(ledge.x - x, ledge.z - z);
+      if (d < nearest) [nearest, floor] = [d, ledge.y];
+    }
+    land = lerp(floor, land, smooth(1.45, 2.4, nearest));
+    for (const { from, to } of route.gaps) {
+      const cut = smooth(trailX(from) - 0.05, trailX(from) + 0.35, x) * (1 - smooth(trailX(to) - 0.35, trailX(to) + 0.05, x));
+      land -= cut * GAP * (1 - smooth(3, 7, away));
+    }
+    return Math.max(land, inland > 0.99 ? 0.3 : -1);
+  };
+
+  const trail = (week: number) => {
+    const x = trailX(week);
+    const z = trailZ(x);
+    return { x, y: height(x, z), z };
   };
 
   return {
     height,
     weeks,
-    trail: (week) => {
-      const x = trailX(week);
-      const z = trailZ(x);
-      return { x, y: height(x, z), z };
+    trail,
+    path: (week) => {
+      const here = trail(week);
+      const gap = route.gaps.find(({ from, to }) => week > from && week < to);
+      if (gap) here.y = lerp(trail(gap.from).y, trail(gap.to).y, (week - gap.from) / (gap.to - gap.from));
+      return here;
     },
   };
 }
@@ -343,9 +387,9 @@ function readGrid(grid: Grid, x: number, z: number) {
 
 export function buildTerrain(
   heights: readonly number[],
-  { step = 0.25, cols = 400, tolerance = 0.028 }: { step?: number; cols?: number; tolerance?: number } = {},
+  { step = 0.25, cols = 400, tolerance = 0.028, route = NO_ROUTE }: { step?: number; cols?: number; tolerance?: number; route?: Route } = {},
 ): Terrain {
-  const field = createField(heights);
+  const field = createField(heights, route);
   const grid = sampleGrid(field, cols);
   const top = grid.data.reduce((a, b) => Math.max(a, b), 0);
   const sheets: Sheet[] = [];
@@ -364,27 +408,13 @@ export function buildTerrain(
     heightAt,
     surfaceAt: (x, z) => clamp(Math.round(heightAt(x, z) / step), 0, sheets.length) * step,
     trailAt: field.trail,
+    pathAt: field.path,
     weeks: field.weeks,
+    route,
   };
 }
 
 /* ---------- flat drawings ---------- */
-
-export type Size = { width: number; height: number };
-
-/** Map view, seen from above. A tall drawing turns the map so the year climbs from bottom to top. */
-function mapTo({ width, height }: Size) {
-  const tall = height > width;
-  const across = tall ? LAND.depth : LAND.width;
-  const down = tall ? LAND.width : LAND.depth;
-  const scale = Math.min(width / across, height / down);
-  const left = (width - across * scale) / 2;
-  const up = (height - down * scale) / 2;
-  return (p: Point) =>
-    tall
-      ? { x: left + (p.z - LAND.z0) * scale, y: up + (LAND.x0 + LAND.width - p.x) * scale }
-      : { x: left + (p.x - LAND.x0) * scale, y: up + (p.z - LAND.z0) * scale };
-}
 
 export function ringPath(ring: Ring, project: (p: Point) => { x: number; y: number }) {
   return (
@@ -395,25 +425,4 @@ export function ringPath(ring: Ring, project: (p: Point) => { x: number; y: numb
       })
       .join("") + "Z"
   );
-}
-
-/**
- * The mountain as a contour map, lowest sheet first. `level` runs from 0 (lowest) to 1 (highest).
- * Each path is closed and can be filled, stroked or both; holes work with either fill rule.
- */
-export function contourPaths(heights: readonly number[], size: Size): { d: string; level: number }[] {
-  const { sheets } = buildTerrain(heights, { step: 0.42, cols: 220, tolerance: 0.02 });
-  const project = mapTo(size);
-  return sheets.map((sheet, i) => ({
-    d: sheet.pieces
-      .flatMap((piece) => [piece.outline, ...piece.holes])
-      .map((ring) => ringPath(ring, project))
-      .join(""),
-    level: sheets.length > 1 ? i / (sheets.length - 1) : 0,
-  }));
-}
-
-/** Where a week of the trail falls on the drawing made by `contourPaths` at the same size. */
-export function trailPoint(heights: readonly number[], week: number, size: Size): { x: number; y: number } {
-  return mapTo(size)(createField(heights).trail(week));
 }

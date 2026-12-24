@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { Mountain } from "./Mountain";
 import { MountainStill } from "./MountainStill";
-import type { Stop } from "./shots";
+import type { Stop } from "./route";
 
 export function Lab({ heights, stops, still }: { heights: number[]; stops: Stop[]; still: boolean }) {
   const progressRef = useRef(0);

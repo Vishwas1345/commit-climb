@@ -79,12 +79,15 @@ function landTextures(terrain: Terrain) {
       const x = x0 + c * cell;
       const z = z0 + r * cell;
       let near = 9;
+      // No trail down into a gap: that part is crossed in the air.
+      const week = (x / TRAIL_LENGTH + 0.5) * (terrain.weeks - 1);
+      const missing = terrain.route.gaps.some(({ from, to }) => week > from && week < to);
       let along = 0;
       const middle = Math.round((x / TRAIL_LENGTH + 0.5) * samples);
       const abreast = path[Math.min(samples, Math.max(0, middle))];
       // The shader only looks within 1.4 of the trail, so far cells need no search.
       const close = Math.abs(abreast.z - z) < 5;
-      for (let k = Math.max(0, middle - 55); close && k <= Math.min(samples, middle + 55); k++) {
+      for (let k = Math.max(0, middle - 55); !missing && close && k <= Math.min(samples, middle + 55); k++) {
         const d = Math.hypot(path[k].x - x, path[k].z - z);
         if (d < near) {
           near = d;
@@ -139,6 +142,12 @@ export function paperUniforms(terrain: Terrain) {
     uRise: { value: 1 },
     uTime: { value: 0 },
     uFog: { value: new THREE.Color("#12213a") },
+    /** Height of the sea of clouds, and how thick it is. */
+    uMist: { value: 0 },
+    uMistDepth: { value: 0.5 },
+    uDawn: { value: 0 },
+    /** 1 at the end, when the whole route lights up. */
+    uGlory: { value: 0 },
     uFogStart: { value: 14 },
     uFogDepth: { value: 60 },
   };
@@ -201,7 +210,7 @@ export function paperMaterial(uniforms: PaperUniforms, kind: PaperKind, options:
         uniform sampler2D uLand; uniform sampler2D uAlong; uniform sampler2D uGrain;
         uniform vec4 uBox; uniform vec2 uCell; uniform float uStep; uniform float uPeak; uniform float uTrailLength;
         uniform vec3 uLamp; uniform float uLampPower; uniform float uLampReach; uniform float uWalked;
-        uniform float uStorm; uniform float uTime; uniform vec3 uFog; uniform float uFogStart; uniform float uFogDepth;
+        uniform float uStorm; uniform float uTime; uniform vec3 uFog; uniform float uMist; uniform float uMistDepth; uniform float uDawn; uniform float uGlory; uniform float uFogStart; uniform float uFogDepth;
         varying vec3 vWorld; varying vec3 vFace;
         vec4 land(vec2 p) {
           vec2 uv = ((p - uBox.xy) / uBox.zw * (uCell - 1.0) + 0.5) / uCell;
@@ -244,7 +253,7 @@ export function paperMaterial(uniforms: PaperUniforms, kind: PaperKind, options:
         }
         open = mix(0.4, 1.0, smoothstep(0.55, 1.0, ground.b));`
         }
-        reflectedLight.directDiffuse *= (flatness > 0.5 ? mix(1.0, contact, 0.55) : contact * 0.7) * (1.0 - 0.72 * uStorm);
+        reflectedLight.directDiffuse *= (flatness > 0.5 ? mix(1.0, contact, 0.55) : contact * 0.7) * (1.0 - 0.6 * uStorm);
         reflectedLight.indirectDiffuse *= contact * open * (1.0 - 0.35 * uStorm);
         reflectedLight.indirectDiffuse += cut * diffuseColor.rgb * 0.05;
 
@@ -283,9 +292,9 @@ export function paperMaterial(uniforms: PaperUniforms, kind: PaperKind, options:
           float gap = fwidth(stitch);
           thread *= mix(smoothstep(0.0, 0.08, beat) * (1.0 - smoothstep(0.62, 0.7, beat)), 0.62, clamp(gap * 1.5 - 0.3, 0.0, 1.0));
           float done = 1.0 - smoothstep(uWalked - 0.002, uWalked + 0.001, along);
-          float fresh = mix(0.45, 1.0, exp(-(uWalked - along) * 9.0));
+          float fresh = mix(mix(0.45, 1.0, exp(-(uWalked - along) * 9.0)), 1.9, uGlory);
           reflectedLight.directDiffuse = mix(reflectedLight.directDiffuse, reflectedLight.directDiffuse * 1.2 + vec3(0.2, 0.21, 0.22), thread * (1.0 - done) * (0.25 + 0.75 * flatness));
-          totalEmissiveRadiance += done * fresh * (vec3(1.5, 0.72, 0.24) * thread + diffuseColor.rgb * vec3(0.5, 0.2, 0.055) * exp(-ground.g * 5.0));
+          totalEmissiveRadiance += done * fresh * (vec3(1.5, 0.72, 0.24) * thread + diffuseColor.rgb * vec3(0.5, 0.2, 0.055) * exp(-ground.g * mix(5.0, 3.2, uGlory)));
         }`
             : ""
         }
@@ -294,12 +303,14 @@ export function paperMaterial(uniforms: PaperUniforms, kind: PaperKind, options:
       .replace(
         "#include <opaque_fragment>",
         `
+        // Morning sun on everything that looks towards it.
+        outgoingLight += diffuseColor.rgb * vec3(1.0, 0.5, 0.26) * uDawn * (0.1 + 0.5 * max(0.0, dot(face, normalize(vec3(0.62, 0.42, 0.2)))));
         // Night mist: thicker far away and in the valleys.
         float seen = distance(cameraPosition, vWorld);
         float drift = texture2D(uGrain, vWorld.xz * 0.006 + uTime * 0.0012).r;
         float haze = 1.0 - exp(-max(0.0, seen - uFogStart) / uFogDepth * (1.0 + 1.6 * uStorm));
-        float low = exp(-max(0.0, vWorld.y) * 0.75) * smoothstep(0.35, 1.2, seen / uFogStart) * (0.35 + 0.8 * drift);
-        outgoingLight = mix(outgoingLight, uFog * (1.0 - 0.4 * uStorm), clamp(haze + low * 0.5 * (1.0 - haze), 0.0, 1.0));
+        float low = exp(-max(0.0, vWorld.y - uMist) * 0.75) * smoothstep(0.35, 1.2, seen / uFogStart) * (0.35 + 0.8 * drift);
+        outgoingLight = mix(outgoingLight, uFog * (1.0 - 0.72 * uStorm), clamp(haze + low * uMistDepth * (1.0 - haze), 0.0, 1.0));
         // Roll bright paper off gently instead of clipping it.
         outgoingLight = outgoingLight / (1.0 + max(vec3(0.0), outgoingLight - 0.55) * 0.55);
         #include <opaque_fragment>`,

@@ -28,6 +28,7 @@ export function StoryView({ wrap, reduced }: { wrap: Wrap; reduced: boolean }) {
   const cards = cardsOf(wrap);
   const root = useRef<HTMLDivElement>(null);
   const progressRef = useRef(0);
+  const solvedRef = useRef(false);
   const bar = useRef<ProgressHandle>(null);
 
   useGSAP(
@@ -83,8 +84,10 @@ export function StoryView({ wrap, reduced }: { wrap: Wrap; reduced: boolean }) {
           <MountainStill heights={facts.heights} week={cards[0]?.week ?? 0} className="still" />
           <Mountain
             heights={facts.heights}
-            stops={cards.map(({ id, week }) => ({ id, week }))}
+            stops={cards.map(({ id, week, fact }) => ({ id, week, values: fact.values }))}
             progressRef={progressRef}
+            solvedRef={solvedRef}
+            avatarUrl={facts.avatarUrl}
             className="mountain"
           />
         </div>
@@ -105,7 +108,7 @@ export function StoryView({ wrap, reduced }: { wrap: Wrap; reduced: boolean }) {
               </div>
             )}
             <div className="scene-hold">
-              <CardFace card={card} avatarUrl={facts.avatarUrl} next={cards[i + 1]?.id ?? "poster"} first={i === 0} quiz={!reduced} />
+              <CardFace card={card} avatarUrl={facts.avatarUrl} next={cards[i + 1]?.id ?? "poster"} first={i === 0} quiz={!reduced} onSolve={() => (solvedRef.current = true)} />
             </div>
           </section>
         ))}

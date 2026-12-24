@@ -45,7 +45,28 @@ The year is 1 January to 31 December 2026, up to today. Each week sets the heigh
 | Busiest week | The week with the most contributions, in a storm, and the longest break |
 | Title | A fun name such as "Pull Request Warrior". AI makes it up when it is on, and we have our own names when it is off |
 
-**The look:** bright paper cards in front of a handmade paper mountain at night. Every hill is a week, and tall hills are busy weeks. Round, friendly type at normal sizes.
+**The look:** bright paper cards in front of a handmade paper mountain. Round, friendly type at normal sizes.
+
+**The climb:** a small climber with a lantern and the person's picture on a flag goes up one mountain. The path only ever goes up, and busy weeks climb fastest. Every tower beside the path is a week. It starts in a dark forest, passes rock and snow, rises above the clouds and ends at sunrise.
+
+**What happens at the stops**, because a fact you see happen is more fun than one you read:
+
+| Card | On the mountain |
+|---|---|
+| Top repo | A cabin. Its name appears on the sign after the guess |
+| Language | A signpost |
+| Commits or pull requests | Two piles of paper, as high as the numbers |
+| Power hour | An alarm clock that spins to the hour and rings |
+| Commit words | The laziest message is shouted and echoes away |
+| Fastest merge | A zip line over a gap |
+| Lines of code | A bridge of planks: green for added, red for deleted |
+| Bestie | A friend pulls the climber up a ledge |
+| Reviews | A page gets its stamp |
+| Busiest week | A storm and an avalanche to outrun |
+| Open source | A flag for each project, up to 12 |
+| Stars | The lantern lights a star for each repo, up to 24 |
+| Most famous repo | A golden cup |
+| Title | The flag is planted and the whole route lights up |
 
 ### What people see
 

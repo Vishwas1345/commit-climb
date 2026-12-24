@@ -5,7 +5,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { buildTerrain } from "@/lib/terrain";
 import type { MountainProps } from "./Mountain";
-import { planJourney, type Stop } from "./shots";
+import { routeOf, spaceStops, type Stop } from "./route";
+import { planJourney } from "./shots";
 import { createWorld } from "./world";
 
 type SceneProps = Omit<MountainProps, "className"> & { onLost: () => void };
@@ -50,24 +51,24 @@ export default function MountainScene(props: SceneProps) {
   );
 }
 
-function World({ progressRef, onReady, small, ...props }: SceneProps & { small: boolean }) {
+function World({ progressRef, solvedRef, avatarUrl, onReady, small, ...props }: SceneProps & { small: boolean }) {
   // Parents often pass fresh arrays with the same content; only new content rebuilds the model.
   const heightsKey = JSON.stringify(props.heights);
   const stopsKey = JSON.stringify(props.stops);
   const heights = useMemo<number[]>(() => JSON.parse(heightsKey), [heightsKey]);
-  const stops = useMemo<Stop[]>(() => JSON.parse(stopsKey), [stopsKey]);
+  const stops = useMemo<Stop[]>(() => spaceStops(JSON.parse(stopsKey), heights.length), [stopsKey, heights]);
   const width = useThree((state) => state.size.width);
   const height = useThree((state) => state.size.height);
   const setDpr = useThree((state) => state.setDpr);
   const tall = height > width * 1.05;
 
   const terrain = useMemo(
-    () => buildTerrain(heights, small ? { step: 0.22, cols: 360, tolerance: 0.02 } : { step: 0.155, cols: 520, tolerance: 0.012 }),
-    [heights, small],
+    () => buildTerrain(heights, { route: routeOf(stops), ...(small ? { step: 0.27, cols: 480, tolerance: 0.02 } : { step: 0.19, cols: 720, tolerance: 0.013 }) }),
+    [heights, stops, small],
   );
   const world = useMemo(
-    () => createWorld(terrain, stops.find((stop) => stop.id === "busiest")?.week ?? null, small),
-    [terrain, stops, small],
+    () => createWorld({ terrain, stops, small, tall, avatarUrl }),
+    [terrain, stops, small, tall, avatarUrl],
   );
   const journey = useMemo(() => planJourney(terrain, stops, tall), [terrain, stops, tall]);
   useEffect(() => () => world.dispose(), [world]);
@@ -78,7 +79,7 @@ function World({ progressRef, onReady, small, ...props }: SceneProps & { small: 
     const delta = Math.min(rawDelta, 0.05);
     const wanted = Math.min(1, Math.max(0, progressRef.current ?? 0));
     f.progress = f.progress < 0 ? wanted : THREE.MathUtils.damp(f.progress, wanted, 5, delta);
-    world.update(journey(f.progress), camera as THREE.PerspectiveCamera, { width, height, tall }, delta);
+    world.update(journey(f.progress), camera as THREE.PerspectiveCamera, { width, height, tall }, delta, solvedRef?.current ?? true);
 
     f.count++;
     if (f.count === 3) {

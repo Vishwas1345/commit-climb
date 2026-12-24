@@ -1,5 +1,6 @@
 import type { Wrap } from "@/lib/types";
-import { ContourMap, sheetName, tilesOf, titleOf, twoRowSize } from "./sheet";
+import { MountainPicture } from "@/components/mountain/MountainStill";
+import { sheetName, tilesOf, titleOf, twoRowSize } from "./sheet";
 
 const ROUND = "Round, RoundExt";
 
@@ -9,8 +10,8 @@ export function ShareSheet({ wrap, heights = wrap?.facts.heights ?? [] }: { wrap
   const top = wrap ? `${sheetName(wrap.facts)}’s ${wrap.facts.year}` : "Commit Climb";
   return (
     <div style={{ display: "flex", position: "relative", width: "100%", height: "100%", background: "#0e1a2b", color: "#0e1a2b", fontFamily: "Sans, SansExt" }}>
-      <div style={{ display: "flex", position: "absolute", left: 0, top: -150 }}>
-        <ContourMap heights={heights} width={1200} height={600} lantern={wrap ? wrap.facts.weeks.length - 1 : 38} scale={1.3} />
+      <div style={{ display: "flex", position: "absolute", left: 0, top: -110, width: 1200, height: 750 }}>
+        {MountainPicture({ id: "share", heights, week: heights.length - 1, whole: true, fill: true })}
       </div>
       <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", position: "absolute", left: 40, right: 40, bottom: 40, height: 380, padding: "30px 44px", background: "#ffc24b", borderRadius: 40 }}>
         <div style={{ display: "flex", fontFamily: ROUND, fontSize: Math.min(42, 1000 / (0.57 * top.length)) }}>{top}</div>

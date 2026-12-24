@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { Component, useEffect, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { MountainStill } from "./MountainStill";
-import type { Stop } from "./shots";
+import type { Stop } from "./route";
 
 export type MountainProps = {
   heights: number[];
@@ -11,6 +11,10 @@ export type MountainProps = {
   stops: Stop[];
   /** 0 to 1 over the whole story. */
   progressRef: RefObject<number>;
+  /** Turns true when the guess about the top repo is made; the name stays hidden until then. */
+  solvedRef?: RefObject<boolean>;
+  /** For the flag. */
+  avatarUrl?: string;
   /** Called once, when the first frame is on screen. */
   onReady?: () => void;
   className?: string;
@@ -43,7 +47,7 @@ class Guard extends Component<{ onFail: () => void; children: ReactNode }, { fai
   }
 }
 
-export function Mountain({ heights, stops, progressRef, onReady, className }: MountainProps) {
+export function Mountain({ heights, stops, progressRef, solvedRef, avatarUrl, onReady, className }: MountainProps) {
   // null on the server: we do not know yet, so nothing is drawn rather than the wrong thing.
   const supported = useSyncExternalStore<boolean | null>(never, hasWebgl, () => null);
   const [failed, setFailed] = useState(false);
@@ -59,6 +63,8 @@ export function Mountain({ heights, stops, progressRef, onReady, className }: Mo
             heights={heights}
             stops={stops}
             progressRef={progressRef}
+            solvedRef={solvedRef}
+            avatarUrl={avatarUrl}
             onReady={onReady}
             onLost={() => setFailed(true)}
           />

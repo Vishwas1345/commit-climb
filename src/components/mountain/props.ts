@@ -25,14 +25,17 @@ export function stackGeometry(terrain: Terrain) {
   const position: number[] = [];
   const normal: number[] = [];
   const color: number[] = [];
-  const low = new THREE.Color("#5d7590");
-  const high = new THREE.Color("#f3eadb");
+  // Forest at the foot, bare rock in the middle, snow on top.
+  const bands = ([[0, "#356b62"], [2.6, "#5b9080"], [4.4, "#6d7fa6"], [6.6, "#94a0c4"], [8.2, "#e9e6ee"], [40, "#fff8ec"]] as const).map(
+    ([y, color]) => ({ y, color: new THREE.Color(color) }),
+  );
   const tint = new THREE.Color();
   const random = randomFrom(5);
   // Highest sheets first, so hidden paper below is skipped early by the depth test.
   for (const sheet of [...terrain.sheets].reverse()) {
-    const t = Math.pow(sheet.index / Math.max(10, terrain.sheets.length - 1), 0.6);
-    tint.copy(low).lerp(high, t).multiplyScalar(0.96 + random() * 0.08);
+    const k = Math.max(1, bands.findIndex(({ y }) => y > sheet.top));
+    const [from, to] = [bands[k - 1], bands[k]];
+    tint.copy(from.color).lerp(to.color, Math.min(1, (sheet.top - from.y) / (to.y - from.y))).multiplyScalar(0.96 + random() * 0.08);
     const push = (x: number, y: number, z: number, nx: number, ny: number, nz: number) => {
       position.push(x, y, z);
       normal.push(nx, ny, nz);
@@ -132,14 +135,4 @@ export function cloudGeometry(width: number, seed: number) {
   shape.lineTo(half, 0);
   shape.closePath();
   return new THREE.ExtrudeGeometry(shape, { depth: 0.05, bevelEnabled: false, curveSegments: 1 });
-}
-
-/** The climber: a folded paper cloak, a hood and a pack, facing along +x. */
-export function climberGeometry() {
-  return join([
-    new THREE.ConeGeometry(0.15, 0.47, 7, 1, true).translate(0, 0.235, 0),
-    new THREE.IcosahedronGeometry(0.056, 0).translate(0.02, 0.385, 0),
-    new THREE.ConeGeometry(0.088, 0.19, 7, 1, true).rotateZ(0.2).translate(-0.005, 0.445, 0),
-    new THREE.BoxGeometry(0.085, 0.15, 0.13).rotateZ(-0.28).translate(-0.095, 0.25, 0),
-  ]);
 }
