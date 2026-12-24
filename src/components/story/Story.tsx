@@ -28,7 +28,8 @@ export function StoryView({ wrap, reduced }: { wrap: Wrap; reduced: boolean }) {
   const cards = cardsOf(wrap);
   const root = useRef<HTMLDivElement>(null);
   const progressRef = useRef(0);
-  const solvedRef = useRef(false);
+  // Only a quiz keeps the answer secret. With one repo, or without movement, there is none.
+  const solvedRef = useRef(reduced || (facts.facts.find(({ id }) => id === "repo")?.bars?.length ?? 0) < 2);
   const bar = useRef<ProgressHandle>(null);
 
   useGSAP(

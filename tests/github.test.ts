@@ -209,6 +209,7 @@ describe("pull requests", () => {
       });
     const raw = await fetchYear("ada");
     expect(raw.pulls.map(({ repo, reviewers }) => [repo, reviewers.map((person) => person.login)])).toEqual([["bob/lamp", ["bob"]], ["bob/lamp", []]]);
+    expect(raw.pulls.map(({ reviewed }) => reviewed)).toEqual([true, false]);
     expect(JSON.stringify(raw)).not.toMatch(/secret|spy/i);
   });
 

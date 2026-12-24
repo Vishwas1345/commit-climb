@@ -47,6 +47,8 @@ export type RawPull = {
   deleted: number;
   /** People other than the author, no bots, each once. */
   reviewers: { login: string; avatarUrl: string }[];
+  /** Whether another person reviewed it, even one who is not named here. Null: we did not see all reviews. */
+  reviewed: boolean | null;
 };
 
 export type RawCommit = {
@@ -264,13 +266,16 @@ const STARS_QUERY = `query($login: String!, $after: String!) {
   }
 }`;
 
+/** Reviews we read for each pull request. */
+const MOST_REVIEWS = 10;
+
 const PULLS_QUERY = `query($query: String!) {
   rateLimit { cost remaining }
   search(type: ISSUE, first: 50, query: $query) {
     nodes { ... on PullRequest {
       url createdAt mergedAt additions deletions
       repository { nameWithOwner isPrivate }
-      reviews(first: 10) { nodes { author { login avatarUrl __typename } } }
+      reviews(first: ${MOST_REVIEWS}) { nodes { author { login avatarUrl __typename } } }
     } }
   }
 }`;
@@ -485,9 +490,10 @@ async function fetchPulls(login: string, from: string, to: string, points: RawYe
   }
   return present(data.search.nodes).flatMap((pull) => {
     if (!pull.url || !pull.repository || !isPublic(pull.repository)) return [];
-    const people = present(pull.reviews?.nodes).flatMap(({ author }) =>
-      author?.__typename === "User" && author.login.toLowerCase() !== login.toLowerCase() ? [author] : [],
-    );
+    const reviews = present(pull.reviews?.nodes);
+    // A deleted account has no author, but it was still a person.
+    const byOthers = reviews.filter(({ author }) => !author || (author.__typename === "User" && author.login.toLowerCase() !== login.toLowerCase()));
+    const people = byOthers.flatMap(({ author }) => (author ? [author] : []));
     return [
       {
         repo: pull.repository.nameWithOwner,
@@ -497,6 +503,7 @@ async function fetchPulls(login: string, from: string, to: string, points: RawYe
         added: pull.additions,
         deleted: pull.deletions,
         reviewers: [...new Map(people.map(({ login, avatarUrl }) => [login, { login, avatarUrl }])).values()],
+        reviewed: byOthers.length > 0 ? true : reviews.length < MOST_REVIEWS ? false : null,
       },
     ];
   });

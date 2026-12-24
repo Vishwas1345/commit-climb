@@ -1,7 +1,7 @@
 // Turns one raw year into facts and scenes. Pure: no network, no clock.
 
 import type { Counts, RawCommit, RawRepo, RawShare, RawYear } from "./github";
-import { chooseTitle, TITLES, type Year } from "./titles";
+import { chooseTitle, proofFor, TITLES, type Year } from "./titles";
 import { YEAR, type Fact, type SceneFacts, type YearFacts } from "./types";
 
 const MIN_ACTIVE_WEEKS = 3;
@@ -81,7 +81,8 @@ export function yearOf(raw: RawYear): Year {
     .filter((share) => all(share) > 0 && share.owner.toLowerCase() !== raw.login.toLowerCase())
     .sort((a, b) => all(b) - all(a) || a.name.localeCompare(b.name));
   const total = sum(raw.weeks.map((week) => week.total));
-  return { raw, total, commits, shares, others, streak: longestStreak(raw.days), rest: longestBreak(raw.days) };
+  const repos = raw.repos.filter((repo) => !byScript(repo));
+  return { raw, total, commits, repos, shares, others, streak: longestStreak(raw.days), rest: longestBreak(raw.days) };
 }
 
 export function buildFacts(raw: RawYear): YearFacts | null {
@@ -352,11 +353,12 @@ export function buildFacts(raw: RawYear): YearFacts | null {
 
   function title(style: string | undefined): Fact {
     const { id, amount } = chooseTitle(year);
+    const proof = proofFor(id, year);
     return {
       id: "title",
       label: `Based on ${plural(total, "contribution")} in ${YEAR}`,
       values: { role: id, amount, ...(style && !TITLES[id].timed && { style }) },
-      proofUrl: profile(from, through),
+      proofUrl: proof ?? profile(from, through),
     };
   }
 

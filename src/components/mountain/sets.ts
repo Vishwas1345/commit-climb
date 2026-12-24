@@ -65,6 +65,8 @@ export function createSets(
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = 4;
     const m = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(new THREE.MeshBasicMaterial({ map: texture, transparent: true, side: THREE.DoubleSide, depthWrite: !!o.back })));
+    /** The size without any animation on top. */
+    const size = new THREE.Vector3();
     const draw = (words: string) => {
       pen.font = font;
       canvas.width = Math.ceil(pen.measureText(words).width) + 72;
@@ -85,13 +87,13 @@ export function createSets(
       texture.needsUpdate = true;
       const wide = (o.height * canvas.width) / canvas.height;
       const fit = Math.min(1, (o.most ?? 9) / wide);
-      m.scale.set(wide * fit, o.height * fit, 1);
+      m.scale.copy(size.set(wide * fit, o.height * fit, 1));
     };
     let words = text;
     draw(words);
     document.fonts.load(font).then(() => draw(words), () => {});
     parent.add(m);
-    return Object.assign(m, { write: (next: string) => next !== words && draw((words = next)) });
+    return Object.assign(m, { size, write: (next: string) => next !== words && draw((words = next)) });
   };
 
   /** A round picture of a person. Stays plain when the picture cannot be loaded. */
@@ -264,14 +266,12 @@ export function createSets(
       const text = String(v.message ?? v.word);
       const group = place(i, 0, 0);
       const echoes = [0, 1, 2, 3].map(() => sign(text, group, { ink: "#fff3d6", height: 1, most: 3.4 }));
-      const size = echoes.map((echo) => echo.scale.clone());
-      document.fonts.ready.then(() => echoes.forEach((echo, k) => size[k].copy(echo.scale)));
       return ({ since, here }) => echoes.forEach((echo, k) => {
         // Out to the far hills and fainter each time.
         const t = ((since * 0.3 + 1 - k * 0.25) % 1 + 1) % 1;
         const shown = since * 0.3 > k * 0.25 ? here : 0;
         echo.position.set(0.55 + t * (tall ? 1.2 : 2.9), 1.05 + t * 1.9, -t * 3.5);
-        echo.scale.copy(size[k]).multiplyScalar(0.42 + t * 0.85);
+        echo.scale.copy(echo.size).multiplyScalar(0.42 + t * 0.85);
         (echo.material as THREE.MeshBasicMaterial).opacity = shown * Math.min(1, t * 9) * Math.pow(1 - t, 0.8);
       });
     },

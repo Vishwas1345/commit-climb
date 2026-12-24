@@ -1,13 +1,15 @@
 // The 100 titles. 93 are special: each one measures something and scores it from 1 (just made it)
 // to 10 (as far as it goes). The highest score wins. Below ENOUGH it is one of the 7 plain ones.
 // A few easy ones cannot reach 10, so they do not go to everybody.
+import { YEAR } from "./types";
 import type { Counts, RawCommit, RawPull, RawRepo, RawShare, RawYear } from "./github";
 
-/** Everything the titles may look at. Scripts and bots are already left out of commits and shares. */
+/** Everything the titles may look at. Scripts and bots are already left out of commits, repos and shares. */
 export type Year = {
   raw: RawYear;
   total: number;
   commits: RawCommit[];
+  repos: RawRepo[];
   shares: RawShare[];
   /** Work in other people's public projects. */
   others: RawShare[];
@@ -108,7 +110,7 @@ const SPECIAL: Title[] = [
   { id: "rocketCoder", name: "Rocket Coder", start: 5, legend: 20, of: (y) => ((y.raw.before ?? 0) >= 20 ? y.total / y.raw.before! : null), line: (v) => `${v} times last year. Houston, we have commits.` },
   { id: "levelUpLegend", name: "Level Up Legend", start: 2, legend: 9, of: (y) => ((y.raw.before ?? 0) >= 20 ? between(y.total / y.raw.before!, 2, 5) : null), line: (v) => `${v} times last year. New level unlocked!` },
   { id: "freshStarter", name: "Fresh Starter", start: 100, legend: 2000, of: (y) => (y.raw.before !== null && y.raw.before < 10 ? y.total : null), line: (v) => `From almost nothing last year to ${count(v, "contribution")}. Hello, world!` },
-  { id: "thousandClub", name: "Thousand Club", start: 1000, legend: 20_000, of: (y) => between(y.total, 1000, 5000), line: (v) => `${count(v, "contribution")}. Welcome to the club, snacks are on the left.` },
+  { id: "thousandClub", name: "Thousand Club", start: 1000, legend: 10_000, of: (y) => between(y.total, 1000, 5000), line: (v) => `${count(v, "contribution")}. Welcome to the club, snacks are on the left.` },
   { id: "contributionTitan", name: "Contribution Titan", start: 5000, legend: 20_000, of: (y) => y.total, line: (v) => `${count(v, "contribution")}. GitHub had to buy more green paint.` },
   { id: "keyboardDestroyer", name: "Keyboard Destroyer", start: 100, legend: 600, of: (y) => most(y.raw.days.map((d) => d.total)), line: (v) => `${count(v, "contribution")} in a single day. Rest in peace, space bar.` },
   { id: "newYearSpark", name: "New Year Spark", start: 35, legend: 90, of: inMonths(1, 1), line: (v) => `${v}% of your year happened in January. Best resolution ever.` },
@@ -125,13 +127,13 @@ const SPECIAL: Title[] = [
   { id: "tinyPrNinja", name: "Tiny PR Ninja", start: 20, legend: 2, of: (y) => (y.raw.pulls.length >= FEW_PULLS ? Math.max(1, median(y.raw.pulls.map(size))) : null), line: (v) => `Your usual pull request is just ${count(v, "line")}. In, out, gone.` },
   { id: "pullRequestTourist", name: "Pull Request Tourist", start: 15, legend: 80, of: (y) => y.shares.filter((s) => s.pullRequests > 0).length, line: (v) => `Pull requests in ${v} different repos. Did you collect the stamps?` },
   { id: "oneShotShipper", name: "One Shot Shipper", start: 0.2, legend: 0, of: ({ raw: { counts } }) => (counts.pullRequests >= 50 ? [Math.abs(counts.commits / counts.pullRequests - 1), counts.pullRequests] : null), line: (v) => `${count(v, "pull request")}, and about one commit for each. Right the first time.` },
-  { id: "selfMergeSamurai", name: "Self Merge Samurai", start: 95, legend: 100, of: (y) => part(merged(y), FEW_PULLS, (p) => !p.reviewers.length), line: (v) => `${v}% of your merges had no review from anyone else. You trust yourself.` },
-  { id: "teamPlayer", name: "Team Player", start: 80, legend: 100, of: (y) => part(y.raw.pulls, FEW_PULLS, (p) => p.reviewers.length > 0), line: (v) => `Teammates looked at ${v}% of your pull requests. Sharing is caring.` },
+  { id: "selfMergeSamurai", name: "Self Merge Samurai", start: 95, legend: 100, of: (y) => part(merged(y), FEW_PULLS, (p) => p.reviewed === false), line: (v) => `${v}% of your merges had no review from anyone else. You trust yourself.` },
+  { id: "teamPlayer", name: "Team Player", start: 80, legend: 100, of: (y) => part(y.raw.pulls, FEW_PULLS, (p) => p.reviewed === true), line: (v) => `Teammates looked at ${v}% of your pull requests. Sharing is caring.` },
   { id: "crowdFavourite", name: "Crowd Favourite", start: 12, legend: 40, of: (y) => new Set(y.raw.pulls.flatMap((p) => p.reviewers.map((r) => r.login))).size, line: (v) => `${v} different people reviewed your work. Do you sign autographs?` },
   {
     id: "dynamicDuo", name: "Dynamic Duo", start: 85, legend: 100,
     of: (y) => {
-      const seen = y.raw.pulls.filter((p) => p.reviewers.length);
+      const seen = y.raw.pulls.filter((p) => p.reviewed);
       const names = seen.flatMap((p) => p.reviewers.map((r) => r.login));
       return seen.length >= 15 ? percent(most([...new Set(names)].map((name) => names.filter((other) => other === name).length)), seen.length) : null;
     },
@@ -171,7 +173,7 @@ const SPECIAL: Title[] = [
   { id: "repoJuggler", name: "Repo Juggler", start: 20, legend: 120, of: (y) => y.shares.length, line: (v) => `${v} repos in one year. Don’t drop any!` },
   { id: "twoWorldTraveller", name: "Two World Traveller", start: 70, legend: 100, of: (y) => { const [a = 0, b = 0] = byWork(y); return work(y) >= FEW_WORK && percent(a + b, work(y)) >= 75 ? [percent(b, a), Math.round(percent(a + b, work(y)))] : null; }, line: (v) => `Two repos share ${v}% of your work, almost evenly. You can’t pick a favourite.` },
   { id: "deepDiver", name: "Deep Diver", start: 300, legend: 6000, of: (y) => byWork(y)[0] ?? 0, line: (v) => `${count(v, "contribution")} to one repo. Come up for air sometimes.` },
-  { id: "loyalGardener", name: "Loyal Gardener", start: 10, legend: 14, of: (y) => most(y.raw.repos.map(monthsIn)), line: (v) => `You looked after the same repo in ${v} different months. It’s growing nicely.` },
+  { id: "loyalGardener", name: "Loyal Gardener", start: 10, legend: 14, of: (y) => most(y.repos.map(monthsIn)), line: (v) => `You looked after the same repo in ${v} different months. It’s growing nicely.` },
   { id: "sideQuestHero", name: "Side Quest Hero", start: 12, legend: 70, of: (y) => y.shares.filter((s) => all(s) <= 3).length, line: (v) => `${v} repos where you did a little something. The main story can wait.` },
   { id: "homeBuilder", name: "Home Builder", start: 90, legend: 118, of: (y) => (work(y) >= FEW_WORK ? percent(work(y) - sum(y.others.map(all)), work(y)) : null), line: (v) => `${v}% of your public work went into your own repos. Home sweet home.` },
   { id: "secretAgent", name: "Secret Agent", start: 80, legend: 125, of: (y) => percent(y.total - y.raw.publicTotal, y.total), line: (v) => `${v}% of your work is private. We saw nothing.` },
@@ -219,6 +221,76 @@ export const TITLES: Record<string, { name: string; line: (shown: number) => str
   ...PLAIN,
   ...Object.fromEntries(SPECIAL.map(({ id, name, line, timed }) => [id, { name, line, timed }])),
 };
+
+/* ---------- Proof ---------- */
+
+const GITHUB = "https://github.com";
+const find = (type: "pullrequests" | "issues" | "commits", query: string) =>
+  `${GITHUB}/search?type=${type}&q=${encodeURIComponent(`${query}${type === "commits" ? "" : " is:public"}`)}`;
+const made = (y: Year) => `author:${y.raw.login} created:${YEAR}-01-01..${y.raw.through}`;
+const profile = (y: Year, from: string, to: string) => `${GITHUB}/${y.raw.login}?tab=overview&from=${from}&to=${to}`;
+const months = (from: string, to: string) => (y: Year) => profile(y, `${YEAR}-${from}`, `${YEAR}-${to}` < y.raw.through ? `${YEAR}-${to}` : y.raw.through);
+const top = <T>(list: T[], value: (item: T) => number) => list.reduce<T | undefined>((best, item) => (!best || value(item) > value(best) ? item : best), undefined);
+const inRepo = (y: Year, repo?: { url: string }) => repo && `${repo.url}/commits?author=${y.raw.login}&since=${YEAR}-01-01&until=${y.raw.through}`;
+
+const pulls = (y: Year) => find("pullrequests", `${made(y)} type:pr`);
+const reviewed = (y: Year) => find("pullrequests", `reviewed-by:${y.raw.login} -author:${y.raw.login} type:pr updated:>=${YEAR}-01-01`);
+const issues = (y: Year) => find("issues", `${made(y)} type:issue`);
+const commits = (word = "") => (y: Year) => find("commits", `author:${y.raw.login} author-date:${YEAR}-01-01..${y.raw.through} ${word}`.trim());
+const stars = (y: Year) => `${GITHUB}/${y.raw.login}?tab=stars`;
+const ownRepos = (y: Year) => `${GITHUB}/${y.raw.login}?tab=repositories&sort=stargazers`;
+const outside = (y: Year) => find("pullrequests", `${made(y)} -user:${y.raw.login} type:pr`);
+const language = (name: string) => (y: Year) => inRepo(y, top(y.shares.filter((s) => s.language === name), (s) => s.commits));
+
+/** Where the line can be checked. Titles that are not here are about the whole year, which the profile shows. */
+const PROOF: Record<string, (year: Year) => string | undefined> = {
+  // One pull request
+  speedrunMerger: (y) => top(merged(y), (p) => -p.seconds)?.url,
+  slowCooker: (y) => top(merged(y), (p) => p.seconds)?.url,
+  megaPrMonster: (y) => top(y.raw.pulls, size)?.url,
+  springCleaner: (y) => top(y.raw.pulls.filter((p) => p.deleted > p.added * 10), (p) => p.deleted)?.url,
+  // One day, week or season
+  keyboardDestroyer: (y) => { const day = top(y.raw.days, (d) => d.total); return day && profile(y, day.date, day.date); },
+  lightningWeek: (y) => { const week = top(y.raw.weeks, (w) => w.total); return week && profile(y, week.start, new Date(Date.parse(week.start) + 6 * 86_400_000).toISOString().slice(0, 10)); },
+  newYearSpark: months("01-01", "01-31"),
+  springBloomer: months("03-01", "05-31"),
+  summerCoder: months("06-01", "08-31"),
+  strongFinisher: months("10-01", "12-31"),
+  // One repo
+  homeBaseHero: (y) => inRepo(y, top(y.shares, all)),
+  deepDiver: (y) => inRepo(y, top(y.shares, all)),
+  loyalGardener: (y) => inRepo(y, top(y.repos, monthsIn)),
+  repoBodyguard: (y) => { const repo = top(y.shares, (s) => s.reviews); return repo && find("pullrequests", `repo:${repo.name} reviewed-by:${y.raw.login} type:pr`); },
+  typescriptTamer: language("TypeScript"),
+  javascriptJoker: language("JavaScript"),
+  pythonCharmer: language("Python"),
+  rustKnight: language("Rust"),
+  goGetter: language("Go"),
+  javaGiant: language("Java"),
+  // A list of pull requests, reviews, issues or stars
+  ...Object.fromEntries(
+    ["sameDayShipper", "mergeMagnet", "prFactory", "tinyPrNinja", "pullRequestTourist", "oneShotShipper", "selfMergeSamurai", "teamPlayer", "crowdFavourite", "dynamicDuo", "deleteKeyHero", "codeVolcano", "perfectBalance", "lineMachine", "oneLineWonder", "pullRequests"].map((id) => [id, pulls]),
+  ),
+  ...Object.fromEntries(["reviewMachine", "eagleEye", "everywhereReviewer", "reviews"].map((id) => [id, reviewed])),
+  ...Object.fromEntries(["ideaFountain", "issues"].map((id) => [id, issues])),
+  bugDetective: (y) => find("issues", `${made(y)} -user:${y.raw.login} type:issue`),
+  ...Object.fromEntries(["projectHopper", "worldHelper", "opensource"].map((id) => [id, outside])),
+  ...Object.fromEntries(["starHoarder", "stars"].map((id) => [id, stars])),
+  ...Object.fromEntries(["risingStar", "crowdPuller", "githubCelebrity", "homeBuilder"].map((id) => [id, ownRepos])),
+  // Commits
+  ...Object.fromEntries(
+    ["vampireCoder", "dawnPatrol", "lunchBreakHacker", "nineToFivePro", "afterDinnerDev", "saturdayShipper", "sundayScientist", "mondayMotivator", "fridayDeployer", "clockworkCoder", "commitPoet", "silentTyper", "emojiArtist", "commits"].map((id) => [id, commits()]),
+  ),
+  ...Object.fromEntries(
+    Object.entries({
+      featureMachine: "feat", fixItFairy: "fix", refactorWizard: "refactor", testChampion: "test", docsHero: "docs", choreChampion: "chore", updateOracle: "update", releaseCaptain: "release",
+      cleanupCaptain: "remove", wipWizard: "wip", typoSlayer: "typo", styleIcon: "style", revertRanger: "revert", speedTuner: "perf",
+    }).map(([id, word]) => [id, commits(word)]),
+  ),
+};
+
+/** The page on GitHub that shows what the title says, or undefined when the profile is the best one. */
+export const proofFor = (id: string, year: Year) => PROOF[id]?.(year);
 
 /* ---------- Choosing ---------- */
 

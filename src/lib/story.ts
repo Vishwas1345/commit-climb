@@ -263,7 +263,7 @@ You get a few cards as JSON. Each card already shows its number in big type.
 
 title: a funny made-up title for this person, two to four words, at most 30 characters, letters only. Think "Pull Request Warrior", "Guardian Reviewer" or "Midnight Bug Whisperer". It must fit the role and the style on the title card. Invent a fresh one, do not copy these.
 
-lines: one line for every card, with the card's id.
+lines: one line for every card except title, with the card's id.
 - At most 110 characters, one or two short sentences. Talk to the person as "you".
 - Use simple everyday words that a beginner in English understands. The joke must be clear at once.
 - Be warm and playful. Tease the habit, never the person, and never call their work bad, small or lazy.
@@ -315,9 +315,11 @@ export async function writeStory(facts: YearFacts): Promise<Story> {
     const title = written.title.trim();
     return {
       scenes: prepared.scenes.map((scene) => {
-        const fact = facts.facts.find(({ id }) => id === scene.id)!;
-        const line = checkedLine(written.lines.find(({ id }) => id === scene.id)?.line ?? "", fact);
-        const big = scene.id === "title" && TITLE.test(title) ? title : scene.big;
+        const { id } = scene;
+        const fact = facts.facts.find((one) => one.id === id)!;
+        // The title's amount can be seconds, days or percent, so its line stays ours.
+        const line = id === "title" ? null : checkedLine(written.lines.find((one) => one.id === id)?.line ?? "", fact);
+        const big = id === "title" && TITLE.test(title) ? title : scene.big;
         if (!line && big === scene.big) return scene;
         return { ...scene, big, line: line ?? scene.line, source: "ai" };
       }),

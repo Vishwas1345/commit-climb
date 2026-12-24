@@ -213,6 +213,7 @@ describe("pull request cards", () => {
     added: 10,
     deleted: 4,
     reviewers: [],
+    reviewed: false,
     ...extra,
   });
   const person = (login: string) => ({ login, avatarUrl: "https://avatars.githubusercontent.com/u/2" });
@@ -266,7 +267,7 @@ describe("title", () => {
 
   const merge = (seconds: number): RawPull => ({
     repo: "ada/maps", url: "https://github.com/ada/maps/pull/1", createdAt: "2026-03-01T10:00:00Z",
-    mergedAt: new Date(Date.parse("2026-03-01T10:00:00Z") + seconds * 1000).toISOString(), added: 10, deleted: 2, reviewers: [],
+    mergedAt: new Date(Date.parse("2026-03-01T10:00:00Z") + seconds * 1000).toISOString(), added: 10, deleted: 2, reviewers: [], reviewed: false,
   });
 
   it("gives the title to whatever stands out most", () => {
@@ -284,6 +285,33 @@ describe("title", () => {
     const run = (length: number) => makeDays(length);
     expect(role({ days: run(99) })).toBe("streakKeeper");
     expect(role({ days: run(330) })).not.toBe("streakKeeper");
+  });
+
+  it("lets titles with an upper limit win too", () => {
+    const spread = (total: number) => makeWeeks(Object.fromEntries(Array.from({ length: 26 }, (_, i) => [i * 2, total / 26])));
+    expect(role({ weeks: spread(4992) })).toBe("thousandClub");
+    expect(role({ before: 107 })).toBe("levelUpLegend");
+  });
+
+  it("links to the pull request it talks about", () => {
+    expect(fact(year({ weeks, pulls: [merge(7)] }), "title")!.proofUrl).toBe("https://github.com/ada/maps/pull/1");
+  });
+
+  it("does not call work unreviewed when the reviewer is hidden or was not read", () => {
+    const many = (reviewed: boolean | null) => Array.from({ length: 40 }, (_, i) => ({ ...merge(9e4), reviewed, ...(i < 5 && { mergedAt: null }) }));
+    expect(role({ pulls: many(false) })).toBe("selfMergeSamurai");
+    expect(role({ pulls: many(null) })).not.toBe("selfMergeSamurai");
+    expect(role({ pulls: many(true) })).toBe("teamPlayer");
+  });
+
+  it("does not thank anyone for a repo that a script looks after", () => {
+    const monthly = Array.from({ length: 12 }, (_, i) => ({ date: `2026-${String(i + 1).padStart(2, "0")}-05`, commits: 1 }));
+    const by = (headline: string) => ({
+      repos: [{ name: "ada/maps", owner: "ada", url: "https://github.com/ada/maps", language: null, days: monthly }],
+      commits: [{ ...commits(1, "2026-03-03T12:10:00+01:00")[0], repo: "ada/maps", headline }],
+    });
+    expect(role(by("Draw a map"))).toBe("loyalGardener");
+    expect(role(by("auto update"))).not.toBe("loyalGardener");
   });
 
   it("keeps Midnight away from titles that already name a time", () => {
