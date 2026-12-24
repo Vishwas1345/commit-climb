@@ -1,7 +1,5 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { RoomContent } from "@/components/room/content";
-import { RoomStill, SIGN } from "@/components/room/RoomStill";
 import type { Wrap, YearFacts } from "@/lib/types";
 
 // Shared by the poster and the share image. Both are drawn by next/og, which reads .woff but not .woff2.
@@ -72,36 +70,4 @@ export function twoRowSize(text: string, width: number, most: number): number {
   // Fredoka's letters are a little over half as wide as they are tall.
   while (size > 24 && rows(Math.floor(width / (0.57 * size))) > 2) size -= 2;
   return size;
-}
-
-type PictureProps = { content: RoomContent; width: number; height: number; box: [number, number, number, number] };
-
-/** The flat room for next/og, which cannot draw words inside a drawing: the sign's name goes on top. */
-export function RoomPicture({ content, width, height, box }: PictureProps) {
-  const scale = width / box[2];
-  const repo = content.repo && drawable(content.repo) ? content.repo : undefined;
-  return (
-    <div style={{ display: "flex", position: "relative", width, height }}>
-      <RoomStill content={{ ...content, repo }} sheet={{ width, height, box }} />
-      {repo && (
-        <div
-          style={{
-            display: "flex",
-            position: "absolute",
-            justifyContent: "center",
-            alignItems: "center",
-            left: (SIGN.x - SIGN.width / 2 - box[0]) * scale,
-            top: (SIGN.y - SIGN.height / 2 - box[1]) * scale,
-            width: SIGN.width * scale,
-            height: SIGN.height * scale,
-            color: "#fff6dc",
-            fontFamily: "Round, RoundExt",
-            fontSize: Math.min(52, 360 / (0.57 * repo.length)) * scale,
-          }}
-        >
-          {repo}
-        </div>
-      )}
-    </div>
-  );
 }

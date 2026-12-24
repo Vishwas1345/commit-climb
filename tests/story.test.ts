@@ -43,8 +43,10 @@ test("the model names the title and writes the jokes, but never the numbers", as
   network.mockResolvedValueOnce(reply(good()));
   const { scenes } = await writeStory(facts);
   expect(scenes.find((scene) => scene.id === "title")!.big).toBe("Moonlight Merge Wizard");
+  // The title's number has no unit the model knows about, so its line stays ours.
+  expect(scenes.find((scene) => scene.id === "title")!.line).toBe(ours("title").line);
   for (const scene of scenes) {
-    expect(scene).toMatchObject({ line: "Nice work, keep going.", source: "ai", kicker: ours(scene.id).kicker });
+    expect(scene).toMatchObject({ line: scene.id === "title" ? ours("title").line : "Nice work, keep going.", source: "ai", kicker: ours(scene.id).kicker });
     if (scene.id !== "title") expect(scene.big).toBe(ours(scene.id).big);
   }
 });

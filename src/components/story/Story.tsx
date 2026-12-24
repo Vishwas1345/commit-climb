@@ -2,13 +2,12 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useRef } from "react";
+import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { contentOf } from "@/components/room/content";
-import { RoomStill } from "@/components/room/RoomStill";
+import { MountainStill } from "@/components/mountain/MountainStill";
 import type { Wrap } from "@/lib/types";
 import { CardFace } from "./CardFace";
 import { cardsOf, progressAt, type Hold } from "./model";
@@ -16,7 +15,7 @@ import { Progress, type ProgressHandle } from "./Progress";
 import { SummitShare } from "./SummitShare";
 import { useReducedMotion } from "./use-reduced-motion";
 
-const Room = dynamic(() => import("@/components/room/Room").then((module) => module.Room), { ssr: false });
+const Mountain = dynamic(() => import("@/components/mountain/Mountain").then((module) => module.Mountain), { ssr: false });
 
 export function Story({ wrap }: { wrap: Wrap }) {
   const reduced = useReducedMotion();
@@ -27,12 +26,10 @@ export function Story({ wrap }: { wrap: Wrap }) {
 export function StoryView({ wrap, reduced }: { wrap: Wrap; reduced: boolean }) {
   const { facts } = wrap;
   const cards = cardsOf(wrap);
-  const content = contentOf(facts);
-  const stops = cards.map((card) => card.id);
   const root = useRef<HTMLDivElement>(null);
   const progressRef = useRef(0);
-  const secretRef = useRef(true);
-  const tell = useCallback(() => void (secretRef.current = false), []);
+  // Only a quiz keeps the answer secret. With one repo, or without movement, there is none.
+  const solvedRef = useRef(reduced || (facts.facts.find(({ id }) => id === "repo")?.bars?.length ?? 0) < 2);
   const bar = useRef<ProgressHandle>(null);
 
   useGSAP(
@@ -85,8 +82,15 @@ export function StoryView({ wrap, reduced }: { wrap: Wrap; reduced: boolean }) {
     <div className="story" ref={root} data-still={reduced ? "" : undefined}>
       {!reduced && (
         <div className="story-stage" aria-hidden="true">
-          <RoomStill content={content} shown={stops.slice(0, 1)} className="still" />
-          <Room content={content} stops={stops} progressRef={progressRef} secretRef={secretRef} className="room" />
+          <MountainStill heights={facts.heights} week={cards[0]?.week ?? 0} className="still" />
+          <Mountain
+            heights={facts.heights}
+            stops={cards.map(({ id, week, fact }) => ({ id, week, values: fact.values }))}
+            progressRef={progressRef}
+            solvedRef={solvedRef}
+            avatarUrl={facts.avatarUrl}
+            className="mountain"
+          />
         </div>
       )}
       <Link href="/" className="wordmark">
@@ -101,11 +105,11 @@ export function StoryView({ wrap, reduced }: { wrap: Wrap; reduced: boolean }) {
           <section key={card.id} id={card.id} className="scene" aria-labelledby={`${card.id}-title`} tabIndex={-1}>
             {reduced && (
               <div className="scene-still" aria-hidden="true">
-                <RoomStill content={content} shown={stops.slice(0, i + 1)} focus={card.id} className="still" />
+                <MountainStill heights={facts.heights} week={card.week} className="still" />
               </div>
             )}
             <div className="scene-hold">
-              <CardFace card={card} avatarUrl={facts.avatarUrl} next={cards[i + 1]?.id ?? "poster"} first={i === 0} onAnswer={reduced ? undefined : tell} />
+              <CardFace card={card} avatarUrl={facts.avatarUrl} next={cards[i + 1]?.id ?? "poster"} first={i === 0} quiz={!reduced} onSolve={() => (solvedRef.current = true)} />
             </div>
           </section>
         ))}

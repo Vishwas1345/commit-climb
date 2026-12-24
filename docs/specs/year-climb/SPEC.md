@@ -16,10 +16,10 @@ Year-end recaps for developers are mostly dry lists of numbers. People want what
 ## How they use it
 
 1. They open the site and type a GitHub username. There is no login.
-2. While the year is gathered, they fly through the dark and the username forms out of particles.
+2. While the year is gathered, they fly through the dark towards the mountain and the username forms out of particles.
 3. They scroll or press Next. Each card shows one thing: a short label, one big answer and one joke.
 4. A small link on every card opens the proof on GitHub.
-5. At the end they get their title with a badge, and a poster to download or share as a link.
+5. At the end they get one of 100 titles with a badge, and a poster to download or share as a link.
 
 ## How it works in the app
 
@@ -42,30 +42,33 @@ The year is 1 January to 31 December 2026, up to today. Each week sets the heigh
 | Open source | Contributions to public projects outside their own account |
 | Stars given | How many public repos they starred this year |
 | Fame | Their own repo with the most stars, from ten stars up |
-| Busiest week | The week with the most contributions, and the longest break |
+| Busiest week | The week with the most contributions, in a storm, and the longest break |
 | Title | A fun name such as "Pull Request Warrior". AI makes it up when it is on, and we have our own names when it is off |
 
-**The look:** bright paper cards in front of a small 3D room at night, with a cat asleep on a beanbag. The room starts almost empty and every card adds its own thing, so no two rooms are the same. Round, friendly type at normal sizes.
+**The look:** bright paper cards in front of a handmade paper mountain. Round, friendly type at normal sizes.
 
-| Card | What appears in the room |
+**The climb:** a small climber with a lantern and the person's picture on a flag goes up one mountain. The path only ever goes up, and busy weeks climb fastest. Every tower beside the path is a week. It starts in a dark forest, passes rock and snow, rises above the clouds and ends at sunrise.
+
+**The title:** there are 100. Of these, 93 are special: each measures one thing, such as the fastest merge or the longest streak, and scores it from 1 (just made it) to 10 (as far as it goes). The highest score wins, and the rarer title wins a tie. A few easy ones cannot reach 10. When nothing scores at least 3, the person gets one of 7 plain titles for what they did most, and below 50 contributions it is always Cozy Coder. The levels were tuned on 113 public accounts, so that no title goes to more than about 1 in 10 active people. "Midnight", "Sunrise" or "Weekend" goes in front when that habit clearly stands out, except on titles that already name a time.
+
+**What happens at the stops**, because a fact you see happen is more fun than one you read:
+
+| Card | On the mountain |
 |---|---|
-| Hello | The room, with a board on the wall that has one light per week |
-| Top repo | A neon sign with its name. It stays dark until the guess is made |
-| Language | The computer screen turns on and shows it |
-| Commits or pull requests | Two towers of blocks, as tall as the numbers compare |
-| Power hour | A wall clock, and the sky outside turns to that hour |
-| Commit words | A sticky note with the laziest message |
-| Fastest merge | A stopwatch stopped at that time |
-| Lines | Piles of paper, more for more lines |
-| Bestie | Their picture in a frame on the desk |
-| Reviews | A rubber duck with glasses |
-| Open source | A globe |
-| Stars given | Paper stars on strings, 24 at most |
-| Fame | A gold plaque with the number of stars |
-| Busiest week | Rain outside, pizza boxes, mugs and crumpled paper inside |
-| Title | A person with headphones lifts a trophy and jumps for joy, with the profile picture on their hoodie. Then the view steps back to show the whole room |
-
-The poster, the share image and the version without movement show the same room as a flat drawing.
+| Top repo | A cabin. Its name appears on the sign after the guess |
+| Language | A signpost |
+| Commits or pull requests | Two piles of paper, as high as the numbers |
+| Power hour | An alarm clock that spins to the hour and rings |
+| Commit words | The laziest message is shouted and echoes away |
+| Fastest merge | A zip line over a gap |
+| Lines of code | A bridge of planks: green for added, red for deleted |
+| Bestie | A friend pulls the climber up a ledge |
+| Reviews | A page gets its stamp |
+| Busiest week | A storm and an avalanche to outrun |
+| Open source | A flag for each project, up to 12 |
+| Stars | The lantern lights a star for each repo, up to 24 |
+| Most famous repo | A golden cup |
+| Title | The flag is planted and the whole route lights up |
 
 ### What people see
 
@@ -124,7 +127,7 @@ The poster, the share image and the version without movement show the same room 
 - [ ] When a repo name contains instructions to the AI, the story does not follow them.
 - [ ] When the same username is opened twice in a day, the second visit shows the saved wrap.
 - [ ] When reduced motion is on, there is no camera movement and all words and links are present.
-- [ ] When a link is shared, the preview shows that person's own room.
+- [ ] When a link is shared, the preview shows that person's own mountain.
 - [ ] When the poster is downloaded, it is readable on a phone.
 - [ ] When someone has opted out, their wrap cannot be opened or created.
 
@@ -133,4 +136,3 @@ The poster, the share image and the version without movement show the same room 
 1. **Name:** Commit Climb. It says what it is. On 23 December the npm name was free and commitclimb.com looked unregistered.
 2. **Opt-out:** people open an issue on our public GitHub repository from their own account, and we handle it by hand. The issue proves who they are, so we need no login system.
 3. **Fun first (23 December):** after trying the first version, we chose short cards and jokes over a story about climbing. The proof links stay, but small.
-4. **A room instead of a mountain (23 December):** the mountain only showed busy weeks. In a room every card has a thing of its own.

@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-import type { Role } from "@/lib/facts";
+import { TITLES } from "@/lib/titles";
 import type { Fact, Story, StoryScene, YearFacts } from "@/lib/types";
 
 const MAX_LINE = 130;
@@ -27,15 +27,6 @@ function day(iso: string): string {
   return `${date.getUTCDate()} ${date.toLocaleString("en-US", { month: "long", timeZone: "UTC" })}`;
 }
 
-const TITLES: Record<Role, { name: string; line: (amount: number) => string }> = {
-  commits: { name: "Commit Machine", line: (n) => `${count(n, "commit")}. Does your keyboard ever get a day off?` },
-  pullRequests: { name: "Pull Request Warrior", line: (n) => `${count(n, "pull request")} opened. You came, you coded, you conquered.` },
-  reviews: { name: "Guardian Reviewer", line: (n) => `${count(n, "pull request")} reviewed. No bug gets past you.` },
-  issues: { name: "Bug Hunter", line: (n) => `${count(n, "issue")} opened. If it’s broken, you’ll find it.` },
-  opensource: { name: "Open Source Hero", line: (n) => `${count(n, "contribution")} to projects beyond your own. Legend.` },
-  stars: { name: "Star Collector", line: (n) => `${count(n, "repo")} starred. You know all the good stuff.` },
-  quiet: { name: "Cozy Coder", line: (n) => `${count(n, "contribution")}, no rush. Good things take time.` },
-};
 /** Put in front of the title, so a night owl and an early bird do not get the same one. */
 const STYLES: Record<string, string> = { night: "Midnight", early: "Sunrise", weekend: "Weekend" };
 const HABITS: Record<string, string> = { night: "Night owl", early: "Early bird", weekend: "Weekend coder" };
@@ -183,7 +174,7 @@ function wordsFor(fact: Fact, facts: YearFacts): Words {
       };
     }
     case "title": {
-      const { name, line } = TITLES[str(fact, "role") as Role];
+      const { name, line } = TITLES[str(fact, "role")];
       const style = STYLES[str(fact, "style")];
       return { kicker: `Your ${facts.year} title is`, big: style ? `${style} ${name}` : name, line: line(num(fact, "amount")) };
     }
@@ -272,7 +263,7 @@ You get a few cards as JSON. Each card already shows its number in big type.
 
 title: a funny made-up title for this person, two to four words, at most 30 characters, letters only. Think "Pull Request Warrior", "Guardian Reviewer" or "Midnight Bug Whisperer". It must fit the role and the style on the title card. Invent a fresh one, do not copy these.
 
-lines: one line for every card, with the card's id.
+lines: one line for every card except title, with the card's id.
 - At most 110 characters, one or two short sentences. Talk to the person as "you".
 - Use simple everyday words that a beginner in English understands. The joke must be clear at once.
 - Be warm and playful. Tease the habit, never the person, and never call their work bad, small or lazy.
@@ -324,9 +315,11 @@ export async function writeStory(facts: YearFacts): Promise<Story> {
     const title = written.title.trim();
     return {
       scenes: prepared.scenes.map((scene) => {
-        const fact = facts.facts.find(({ id }) => id === scene.id)!;
-        const line = checkedLine(written.lines.find(({ id }) => id === scene.id)?.line ?? "", fact);
-        const big = scene.id === "title" && TITLE.test(title) ? title : scene.big;
+        const { id } = scene;
+        const fact = facts.facts.find((one) => one.id === id)!;
+        // The title's amount can be seconds, days or percent, so its line stays ours.
+        const line = id === "title" ? null : checkedLine(written.lines.find((one) => one.id === id)?.line ?? "", fact);
+        const big = id === "title" && TITLE.test(title) ? title : scene.big;
         if (!line && big === scene.big) return scene;
         return { ...scene, big, line: line ?? scene.line, source: "ai" };
       }),

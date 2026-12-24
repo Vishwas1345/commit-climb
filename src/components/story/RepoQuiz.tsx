@@ -2,19 +2,22 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-type Props = { answer: string; names: string[]; titleId: string; onAnswer: () => void; children: ReactNode };
+type Props = { answer: string; names: string[]; titleId: string; onSolve?: () => void; children: ReactNode };
 
 /** One quick guess before the top repo is shown. */
-export function RepoQuiz({ answer, names, titleId, onAnswer, children }: Props) {
+export function RepoQuiz({ answer, names, titleId, onSolve, children }: Props) {
   const [guess, setGuess] = useState<string | null>(null);
   const after = useRef<HTMLDivElement>(null);
 
+  const choose = (name: string) => {
+    setGuess(name);
+    onSolve?.();
+  };
+
   // The button that was pressed is gone, so keyboard and screen reader users land on the answer.
   useEffect(() => {
-    if (guess === null) return;
-    onAnswer();
-    after.current?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
-  }, [guess, onAnswer]);
+    if (guess !== null) after.current?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+  }, [guess]);
 
   if (guess !== null) {
     return (
@@ -35,13 +38,13 @@ export function RepoQuiz({ answer, names, titleId, onAnswer, children }: Props) 
       <ul>
         {shuffled.map((name) => (
           <li key={name}>
-            <button type="button" onClick={() => setGuess(name)}>
+            <button type="button" onClick={() => choose(name)}>
               {name}
             </button>
           </li>
         ))}
       </ul>
-      <button type="button" className="skip" onClick={() => setGuess("")}>
+      <button type="button" className="skip" onClick={() => choose("")}>
         Just tell me
       </button>
     </div>

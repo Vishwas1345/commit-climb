@@ -1,24 +1,18 @@
 // Turns one raw year into facts and scenes. Pure: no network, no clock.
 
 import type { Counts, RawCommit, RawRepo, RawShare, RawYear } from "./github";
+import { chooseTitle, proofFor, TITLES, type Year } from "./titles";
 import { YEAR, type Fact, type SceneFacts, type YearFacts } from "./types";
 
 const MIN_ACTIVE_WEEKS = 3;
 const MIN_COMMITS_CHECKED = 30;
 const MOST_BARS = 3;
-/** A pull request usually holds several commits, so commits weigh less when we pick a title. */
-const COMMITS_PER_POINT = 8;
-const STARS_PER_POINT = 4;
-const QUIET_YEAR = 50;
 const FAMOUS = 10;
 const LAZY_LETTERS = 15;
 /** Too common to say anything about a person, or written by git itself. */
 const DULL_WORDS = new Set("the and for with from into this that when not all use via its are was has have but now out new merge pull request branch main master".split(" "));
 const RUDE = /\b(f+u+c+k|s+h+i+t|c+u+n+t|b+i+t+c+h|n+i+g+g|f+a+g|r+e+t+a+r+d|w+h+o+r+e|s+l+u+t|p+o+r+n)/i;
 const DAY_MS = 86_400_000;
-
-/** What someone did most. The words for it live in story.ts. */
-export type Role = "commits" | "pullRequests" | "reviews" | "issues" | "opensource" | "stars" | "quiet";
 
 /** Removes control and invisible direction characters from strangers' text, and limits its length. */
 function clean(text: string | null, max: number): string {
@@ -72,6 +66,25 @@ function longestStreak(days: RawYear["days"]): number {
   return best;
 }
 
+/** The year without scripts and bots: what the cards and the title are made from. */
+export function yearOf(raw: RawYear): Year {
+  const sample = raw.commits.filter((commit) => commit.date.startsWith(`${YEAR}-`));
+  const commits = sample.filter((commit) => !isAutomated(commit));
+  // A repository filled mostly by a script is nobody's favourite project.
+  const byScript = (repo: RawRepo | RawShare) => {
+    const every = sample.filter((commit) => commit.repo === repo.name).length;
+    const own = commits.filter((commit) => commit.repo === repo.name).length;
+    return own < every / 2;
+  };
+  const shares = raw.shares.filter((share) => !byScript(share));
+  const others = shares
+    .filter((share) => all(share) > 0 && share.owner.toLowerCase() !== raw.login.toLowerCase())
+    .sort((a, b) => all(b) - all(a) || a.name.localeCompare(b.name));
+  const total = sum(raw.weeks.map((week) => week.total));
+  const repos = raw.repos.filter((repo) => !byScript(repo));
+  return { raw, total, commits, repos, shares, others, streak: longestStreak(raw.days), rest: longestBreak(raw.days) };
+}
+
 export function buildFacts(raw: RawYear): YearFacts | null {
   const { login, weeks, through, counts } = raw;
   const totals = weeks.map((week) => week.total);
@@ -88,22 +101,15 @@ export function buildFacts(raw: RawYear): YearFacts | null {
   const inYear = `${from}..${through}`;
   const commitsBy = (url: string) => `${url}/commits?author=${login}&since=${from}&until=${through}`;
 
-  const sample = raw.commits.filter((commit) => commit.date.startsWith(`${YEAR}-`));
-  const commits = sample.filter((commit) => !isAutomated(commit));
-  // A repository filled mostly by a script is nobody's favourite project.
-  const byScript = (repo: RawRepo | RawShare) => {
-    const every = sample.filter((commit) => commit.repo === repo.name).length;
-    const own = commits.filter((commit) => commit.repo === repo.name).length;
-    return own < every / 2;
-  };
-  const shares = raw.shares.filter((share) => !byScript(share));
+  const year = yearOf(raw);
+  const { commits, shares } = year;
   const ranked = (value: (share: RawShare) => number) =>
     shares.filter((share) => value(share) > 0).sort((a, b) => value(b) - value(a) || a.name.localeCompare(b.name));
   const barsOf = (list: RawShare[], value: (share: RawShare) => number) =>
     list.slice(0, MOST_BARS).map((share) => ({ name: shortName(share.name), value: value(share) }));
 
   function hello(): Fact {
-    const streak = longestStreak(raw.days);
+    const { streak } = year;
     return {
       id: "hello",
       // "On the profile", because some people choose to include private counts there.
@@ -156,7 +162,7 @@ export function buildFacts(raw: RawYear): YearFacts | null {
     };
   }
 
-  const others = ranked(all).filter((share) => share.owner.toLowerCase() !== login.toLowerCase());
+  const { others } = year;
   const openSourceTotal = sum(others.map(all));
 
   function openSource(): Fact | null {
@@ -208,7 +214,7 @@ export function buildFacts(raw: RawYear): YearFacts | null {
     return {
       id: "busiest",
       label: `${plural(max, "contribution")} in the week of ${dayMonth(start)}`,
-      values: { total: max, start, rest: longestBreak(raw.days) },
+      values: { total: max, start, rest: year.rest },
       proofUrl: profile(start, weekEnd(busiestWeek)),
     };
   }
@@ -346,24 +352,13 @@ export function buildFacts(raw: RawYear): YearFacts | null {
   }
 
   function title(style: string | undefined): Fact {
-    const scores: [Role, number][] = [
-      ["pullRequests", counts.pullRequests],
-      ["reviews", counts.reviews],
-      ["issues", counts.issues],
-      ["commits", counts.commits / COMMITS_PER_POINT],
-      ["stars", raw.starred.count / STARS_PER_POINT],
-    ];
-    const work = all(counts);
-    let [role] = scores.reduce((best, entry) => (entry[1] > best[1] ? entry : best));
-    if (total < QUIET_YEAR) role = "quiet";
-    // Mostly working in other people's projects is the rarer thing, so it wins over plain commits.
-    else if (role === "commits" && openSourceTotal >= work / 2) role = "opensource";
-    const amounts: Record<Role, number> = { ...counts, opensource: openSourceTotal, stars: raw.starred.count, quiet: total };
+    const { id, amount } = chooseTitle(year);
+    const proof = proofFor(id, year);
     return {
       id: "title",
       label: `Based on ${plural(total, "contribution")} in ${YEAR}`,
-      values: { role, amount: amounts[role], ...(style && { style }) },
-      proofUrl: profile(from, through),
+      values: { role: id, amount, ...(style && !TITLES[id].timed && { style }) },
+      proofUrl: proof ?? profile(from, through),
     };
   }
 
@@ -385,7 +380,7 @@ export function buildFacts(raw: RawYear): YearFacts | null {
     stars(),
     fame(),
   ]);
-  // The cards are spread over the year. Only the busiest week has a place of its own.
+  // The cards are spread over the year. Only the busiest week has a place of its own on the mountain.
   const stops: SceneFacts[] = cards.map(({ id }, i) => ({
     id,
     week: Math.round(((i + 1) / (cards.length + 1)) * lastWeek),

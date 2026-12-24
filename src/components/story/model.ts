@@ -6,7 +6,7 @@ export type Card = StoryScene & { week: number; fact: Fact };
 
 export const isGithubLink = (url: string) => url.startsWith("https://github.com/");
 
-/** Only cards with words, a place in the story and a fact we can link to. */
+/** Only cards with words, a place on the mountain and a fact we can link to. */
 export function cardsOf({ facts, story }: Wrap): Card[] {
   return facts.scenes.flatMap(({ id, week }) => {
     const words = story.scenes.find((scene) => scene.id === id);
@@ -18,7 +18,7 @@ export function cardsOf({ facts, story }: Wrap): Card[] {
 /** Where a card is held on screen, in scroll pixels. */
 export type Hold = { from: number; to: number };
 
-/** How far the camera drifts while a card is being read, so a held screen is never frozen. */
+/** How far the lantern drifts while a card is being read, so a held screen is never frozen. */
 const DRIFT = 0.07;
 
 /** Scroll position to story progress, 0 to 1. Card i sits at i / (count - 1). */

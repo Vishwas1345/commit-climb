@@ -32,10 +32,7 @@ async function sampleWrap(login: string): Promise<WrapResponse | undefined> {
       wrap.facts.login = wrap.login = "the-longest-username-github-ever-allows";
       wrap.facts.name = null;
       const repo = wrap.story.scenes.find((scene) => scene.id === "repo");
-      const long = "awesome-offline-trail-maps-for-hikers-and-climbers";
-      if (repo) repo.big = long;
-      const fact = wrap.facts.facts.find((candidate) => candidate.id === "repo");
-      if (fact) fact.values.repo = long;
+      if (repo) repo.big = "awesome-offline-trail-maps-for-hikers-and-cli";
       return { status: "ready", wrap };
     }
     case "sample-loading":

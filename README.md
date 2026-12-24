@@ -1,6 +1,6 @@
 # Commit Climb
 
-Type a GitHub username and get that person's 2026 in one fun minute: top repo, power hour, favourite commit word, fastest merge, GitHub bestie, stars, best streak, and a title such as "Pull Request Warrior". Every card adds something to a small 3D room: your top repo becomes a neon sign, your fastest merge a stopwatch, and at the end you lift a trophy.
+Type a GitHub username and get that person's 2026 in one fun minute: top repo, power hour, favourite commit word, fastest merge, GitHub bestie, stars, best streak, and a title such as "Pull Request Warrior". The cards sit in front of a paper mountain that you climb from a dark forest to sunrise. Every tower beside the path is a week.
 
 At the end there is a poster to download, or a link to share.
 
@@ -40,7 +40,7 @@ In development, `/sample-climber` shows an invented year without calling GitHub.
 | Name | Use |
 |---|---|
 | `GITHUB_TOKEN` | Reads public activity. Use a fine-grained token with public read access only |
-| `DATABASE_URL` | Postgres, where finished wraps are saved |
+| `DATABASE_URL` | Postgres, where finished climbs are saved |
 | `STORY_AI` | `on` lets AI make up the title and the jokes. `off` uses ours |
 | `ANTHROPIC_API_KEY` | Needed only when `STORY_AI` is `on` |
 | `STORY_MODEL` | The Claude model that writes them |
@@ -55,7 +55,7 @@ In development, `/sample-climber` shows an invented year without calling GitHub.
 
 ## Opting out
 
-If you do not want your year shown, open an issue on this repository from your own GitHub account. The issue proves the account is yours, so there is nothing else to fill in. The owner then runs:
+If you do not want your climb shown, open an issue on this repository from your own GitHub account. The issue proves the account is yours, so there is nothing else to fill in. The owner then runs:
 
 ```bash
 DATABASE_URL=<the live database> node scripts/opt-out.ts <github-username>
@@ -63,12 +63,12 @@ DATABASE_URL=<the live database> node scripts/opt-out.ts <github-username>
 
 The script prints which database it changed. Check that it is the live one.
 
-That deletes the saved wrap, blocks the name, and removes the person from other people's cards. Its page, poster and share image then show nothing about you.
+That deletes the saved climb, blocks the name, and removes the person from other people's cards. Its page, poster and share image then show nothing about you.
 
 ## Credits
 
 - [Next.js](https://nextjs.org), [React](https://react.dev) and [Tailwind CSS](https://tailwindcss.com)
-- [three.js](https://threejs.org) and [React Three Fiber](https://github.com/pmndrs/react-three-fiber) for the room
+- [three.js](https://threejs.org) and [React Three Fiber](https://github.com/pmndrs/react-three-fiber) for the mountain
 - [GSAP](https://gsap.com) with ScrollTrigger and SplitText for the movement
 - [Fredoka](https://github.com/hafontia/Fredoka-One) and [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk), both under the SIL Open Font License, through [Fontsource](https://fontsource.org)
 - The loading flight was written for this project, after looking at the Warp Field by [ThreeUI](https://threeui.com). It uses none of its code

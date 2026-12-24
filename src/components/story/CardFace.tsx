@@ -10,12 +10,14 @@ type Props = {
   avatarUrl: string;
   next: string;
   first: boolean;
-  /** Asks before it shows the top repo, and tells when it was answered. */
-  onAnswer?: () => void;
+  /** Asks before it shows the top repo. */
+  quiz: boolean;
+  /** Told once the guess is made. */
+  onSolve?: () => void;
 };
 
 /** One paper card: a small label, one big answer, one line and a picture of the numbers. */
-export function CardFace({ card, avatarUrl, next, first, onAnswer }: Props) {
+export function CardFace({ card, avatarUrl, next, first, quiz, onSolve }: Props) {
   const { id, kicker, big, unit, line, stickers, fact } = card;
   const isNumber = /^[\d,]+\+?$/.test(big);
   const buddy = id === "bestie" ? String(fact.values.buddy) : null;
@@ -66,7 +68,7 @@ export function CardFace({ card, avatarUrl, next, first, onAnswer }: Props) {
         </p>
       )}
       {id === "mix" && <p className="small">Public work only.</p>}
-      {id === "hello" && <p className="small">This is your room. Every card adds something to it.</p>}
+      {id === "hello" && <p className="small">Every hill behind this card is a week. Tall hill, busy week.</p>}
       {buddy && (
         <p className="buddy-link">
           <Link href={`/${buddy}`}>See {buddy}’s year</Link>
@@ -84,8 +86,8 @@ export function CardFace({ card, avatarUrl, next, first, onAnswer }: Props) {
         </div>
       )}
       <div className="card">
-        {onAnswer && id === "repo" && fact.bars && fact.bars.length > 1 ? (
-          <RepoQuiz answer={fact.bars[0].name} names={fact.bars.map((bar) => bar.name)} titleId={`${id}-title`} onAnswer={onAnswer}>
+        {quiz && id === "repo" && fact.bars && fact.bars.length > 1 ? (
+          <RepoQuiz onSolve={onSolve} answer={fact.bars[0].name} names={fact.bars.map((bar) => bar.name)} titleId={`${id}-title`}>
             {face}
           </RepoQuiz>
         ) : (
