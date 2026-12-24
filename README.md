@@ -1,5 +1,7 @@
 # Commit Climb
 
+![Type a GitHub username, climb from a dark forest through a storm to sunrise, and get your title at the top](docs/commit-climb.gif)
+
 Type a GitHub username and get that person's 2026 in one fun minute: top repo, power hour, favourite commit word, fastest merge, GitHub bestie, stars, best streak, and a title such as "Pull Request Warrior". The cards sit in front of a paper mountain that you climb from a dark forest to sunrise. Every tower beside the path is a week.
 
 At the end there is a poster to download, or a link to share.
