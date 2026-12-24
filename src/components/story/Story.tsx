@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -13,12 +13,15 @@ import { CardFace } from "./CardFace";
 import { cardsOf, progressAt, type Hold } from "./model";
 import { Progress, type ProgressHandle } from "./Progress";
 import { SummitShare } from "./SummitShare";
+import { reportTyped } from "./typed-name";
 import { useReducedMotion } from "./use-reduced-motion";
 
 const Mountain = dynamic(() => import("@/components/mountain/Mountain").then((module) => module.Mountain), { ssr: false });
 
 export function Story({ wrap }: { wrap: Wrap }) {
   const reduced = useReducedMotion();
+  const { login } = wrap.facts;
+  useEffect(() => reportTyped(login), [login]);
   // A different tree per mode, so switching the setting mid-visit leaves no half-played animation behind.
   return <StoryView key={reduced ? "still" : "moving"} wrap={wrap} reduced={reduced} />;
 }

@@ -45,13 +45,25 @@ In development, `/sample-climber` shows an invented year without calling GitHub.
 | `ANTHROPIC_API_KEY` | Needed only when `STORY_AI` is `on` |
 | `STORY_MODEL` | The Claude model that writes them |
 | `SITE_URL` | The public address, for share images. Not needed on Vercel |
+| `RESEND_API_KEY` | Emails you when someone looks up a name, through [Resend](https://resend.com). Leave empty for no emails |
+| `NOTIFY_EMAIL` | Where those emails go. Without a domain of your own, this must be the address of your Resend account |
 | `NEXT_PUBLIC_OPT_OUT_URL` | Where people ask to opt out, for example this repository's new issue page. Shown on the landing page when set |
 
 ## Before going live
 
-- Limit `POST /api/wraps` and `/<name>/poster` per IP address at the host. The app rests a name after a failure and stops starting new years when GitHub points run low, but only the host can stop one visitor from asking for thousands of names.
+- Limit `POST /api/wraps`, `POST /api/lookups` and `/<name>/poster` per IP address at the host. The app rests a name after a failure and stops starting new years when GitHub points run low, but only the host can stop one visitor from asking for thousands of names.
 - Set a monthly spend limit on the Anthropic account before turning `STORY_AI` on.
-- Set `NEXT_PUBLIC_OPT_OUT_URL`, and run `db/schema.sql` on the live database.
+- Set `NEXT_PUBLIC_OPT_OUT_URL`, and run `db/schema.sql` on the live database. It is safe to run again, and needed after an update that changes it.
+
+## Who looked up what
+
+The site remembers each name typed into the box, how often, and when. It stores nothing about the visitor, so it cannot tell who typed it. The page says so under the box. To see the list:
+
+```bash
+DATABASE_URL=<the database> node scripts/lookups.ts
+```
+
+With `RESEND_API_KEY` and `NOTIFY_EMAIL` set, you also get an email: at most one a day for each name, and 10 an hour. Opening a shared link does not count.
 
 ## Opting out
 
@@ -63,7 +75,7 @@ DATABASE_URL=<the live database> node scripts/opt-out.ts <github-username>
 
 The script prints which database it changed. Check that it is the live one.
 
-That deletes the saved climb, blocks the name, and removes the person from other people's cards. Its page, poster and share image then show nothing about you.
+That deletes the saved climb and the lookup count, blocks the name, and removes the person from other people's cards. Its page, poster and share image then show nothing about you.
 
 ## Credits
 

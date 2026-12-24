@@ -123,5 +123,45 @@ export async function optOut(login: string): Promise<{ deletedWrap: boolean }> {
   const named = { facts: [{ id: "bestie", values: { buddyKey: login } }] };
   await db()`delete from wraps where facts @> ${db().json(named)}`;
   const result = await db()`delete from wraps where login = ${login}`;
+  await db()`delete from lookups where login = ${login}`;
   return { deletedWrap: result.count > 0 };
+}
+
+/** Adds one lookup. False if the person opted out. */
+export async function countLookup(login: string): Promise<boolean> {
+  const result = await db()`
+    insert into lookups (login) select ${login}::text
+    where not exists (select 1 from opt_outs where login = ${login})
+    on conflict (login) do update set times = lookups.times + 1, last_at = now()`;
+  return result.count === 1;
+}
+
+/** Below the 100 emails a day of Resend's free plan. */
+const EMAILS_A_DAY = 90;
+const EMAILS_AN_HOUR = 10;
+
+/** Asks to send one email about this name. Null when it had one in the last day, or too many went out. */
+export async function claimEmail(login: string): Promise<{ times: number; names: number } | null> {
+  return db().begin(async (sql) => {
+    // One at a time, or names that arrive together would all see room under the limits.
+    await sql`select pg_advisory_xact_lock(hashtext('commit-climb-emails'))`;
+    const [row] = await sql<{ times: number; names: number }[]>`
+    update lookups set emailed_at = now()
+    where login = ${login} and (emailed_at is null or emailed_at < now() - interval '1 day')
+      and (select count(*) from lookups where emailed_at > now() - interval '1 hour') < ${EMAILS_AN_HOUR}
+      and (select count(*) from lookups where emailed_at > now() - interval '1 day') < ${EMAILS_A_DAY}
+    returning times, (select count(*)::int from lookups) as names`;
+    return row ?? null;
+  });
+}
+
+/** The email did not go out, so it does not count. */
+export async function releaseEmail(login: string): Promise<void> {
+  await db()`update lookups set emailed_at = null where login = ${login}`;
+}
+
+export type Lookup = { login: string; times: number; first_at: Date; last_at: Date };
+
+export async function listLookups(): Promise<Lookup[]> {
+  return db()<Lookup[]>`select login, times, first_at, last_at from lookups order by last_at desc`;
 }
